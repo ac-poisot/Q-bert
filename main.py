@@ -8,7 +8,7 @@ from Core import *
 pg.init()
 fenetre = pg.display.set_mode((640, 480))
 loop = True
-looper30 = round(time.time() * 1000)
+looper10 = round(time.time() * 1000)
 game = Game()
 while(loop):
     game.tickstart = round(time.time() * 1000)
@@ -20,17 +20,17 @@ while(loop):
         break
 
     if(pg.key.get_pressed()[pg.K_z] and (game.player[2] == 0)):
-        move_up_left(game.player)
-        print("z pressed")
-    elif(pg.key.get_pressed()[pg.K_q] and (game.player[2] == 0)):
         move_up_right(game.player)
-        print("q pressed")
+        #print("z pressed")
+    elif(pg.key.get_pressed()[pg.K_q] and (game.player[2] == 0)):
+        move_up_left(game.player)
+        #print("q pressed")
     elif(pg.key.get_pressed()[pg.K_s] and (game.player[2] == 0)):
         move_down_left(game.player)
-        print("s pressed")
+        #print("s pressed")
     elif(pg.key.get_pressed()[pg.K_d] and (game.player[2] == 0)):
         move_down_right(game.player)
-        print("d pressed")
+        #print("d pressed")
 
     if(game.checkvictory()):
         print("victory")
@@ -39,12 +39,18 @@ while(loop):
     if(game.checkdeath()):
         print("defeat")
         break
+    
+    game.paintplayerpos()
 
-    if(round(time.time() * 1000)-looper30 > 30000):
+    game.displaydebug()
+
+    if(round(time.time() * 1000)-looper10 > 10000):
         game.summon_ennemy()
-        looper30 = round(time.time() * 1000)
+        looper10 = round(time.time() * 1000)
 
     if(game.player[2]>0):
         game.player[2] = max(0, game.player[2]-game.delta())
+
+    #time.sleep(max(0, (16-game.delta())/1000))
 
 pg.quit()

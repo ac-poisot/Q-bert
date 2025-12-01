@@ -1,6 +1,8 @@
 from random import randint
 import time
 
+GLOBALDELAY = 500
+
 class Game:
     def __init__(self):
         self.board=[[0],[0,0],[0,0,0],[0,0,0,0],[0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0,0]]
@@ -11,13 +13,44 @@ class Game:
         self.tickstart = round(time.time() * 1000)
         self.gamestart = round(time.time() * 1000)
         self.level = 1
+        self.d = False
     
+    def displaydebug(self):
+        if(self.d):
+            for i in range(len(self.board)+1):
+                print("\r\x1b[1A\x1b[2K", end="", flush=True)
+        else:
+            self.d = True
+        print(self.enemies)
+        done = False
+        for i in range(len(self.board)):
+            for k in range(6-i):
+                print(" ", end="")
+            for j in range(i+1):
+                #print("i =", i, "j =", j)
+                if(i == self.player[0] and j == self.player[1]):
+                    print("q", end=" ")
+                    done = True
+                else:
+                    for e in self.enemies:
+                        if(i == e[0] and j == e[1]):
+                            if(e[3] == 0):
+                                print("b", end=" ")
+                            elif(e[3] == 1 or e[3] == 2):
+                                print("c", end=" ")
+                            done = True
+                if not done:
+                    print(self.board[i][j], end=" ")
+                done = False
+            print("\n", end="")
+        #time.sleep(0.00001)
+
     def paintplayerpos(self):
         self.board[self.player[0]][self.player[1]] = min(self.level, self.board[self.player[0]][self.player[1]]+1)
 
     def checkvictory(self):
         for i in range(len(self.board)):
-            for j in range(i):
+            for j in range(i+1):
                 if(self.board[i][j] == 0):
                     return False
         return True
@@ -25,6 +58,7 @@ class Game:
     def checkdeath(self):
         if not test_on_board(self.player):
             return True
+        #print(self.enemies)
         for i in range(len(self.enemies)):
             if(self.player[0] == self.enemies[i][0]):
                 if(self.player[1] == self.enemies[i][1]):
@@ -81,9 +115,9 @@ class Game:
                     if current_ennemy[3]==0:
                         current_ennemy=fall(current_ennemy)
                     elif current_ennemy[3]==1:
-                        current_ennemy=self.eggfall(current_ennemy)
+                        current_ennemy=self.eggfall()
                     elif current_ennemy[3]==2:
-                        current_ennemy=self.coily_move(current_ennemy,self.player)
+                        current_ennemy=self.coily_move()
                     self.enemies[i]=current_ennemy
             else:
                 self.enemies[i][2]+=-1
@@ -107,28 +141,28 @@ class Game:
 
 def move_down_left(entity):
     entity[0]+=1
-    entity[2]+=30
+    entity[2]+=GLOBALDELAY
     return entity
 
 def move_down_right(entity):
     entity[0]+=1
     entity[1]+=1
-    entity[2]+=30
+    entity[2]+=GLOBALDELAY
     return entity
 
 def move_up_left(entity):
     entity[0]+=-1
     entity[1]+=-1
-    entity[2]+=30
+    entity[2]+=GLOBALDELAY
     return entity
 
 def move_up_right(entity):
     entity[0]+=-1
-    entity[2]+=30
+    entity[2]+=GLOBALDELAY
     return entity
 
 def test_on_board(entity):
-    test=entity[1]>entity[0]
+    test=entity[1]<=entity[0]
     test= test and entity[0]>=0
     test= test and entity[1]>=0
     test= test and entity[0]<7
