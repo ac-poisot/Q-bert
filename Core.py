@@ -16,10 +16,20 @@ class Game:
         self.board[self.player[0]][self.player[1]] = min(self.level, self.board[self.player[0]][self.player[1]]+1)
 
     def checkvictory(self):
-        pass
+        for i in range(len(self.board)):
+            for j in range(i):
+                if(self.board[i][j] == 0):
+                    return False
+        return True
 
     def checkdeath(self):
-        pass
+        if not test_on_board(self.player):
+            return True
+        for i in range(len(self.enemies)):
+            if(self.player[0] == self.enemies[i][0]):
+                if(self.player[1] == self.enemies[i][1]):
+                    return True
+        return False
 
     def delta(self):
         res = (round(time.time() * 1000) - self.tickstart)

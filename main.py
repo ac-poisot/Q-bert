@@ -32,10 +32,17 @@ while(loop):
         move_down_right(game.player)
         print("d pressed")
 
+    if(game.checkvictory()):
+        print("victory")
+        break
     game.move_all_enemies()
+    if(game.checkdeath()):
+        print("defeat")
+        break
 
     if(round(time.time() * 1000)-looper30 > 30000):
         game.summon_ennemy()
+        looper30 = round(time.time() * 1000)
 
     if(game.player[2]>0):
         game.player[2] = max(0, game.player[2]-game.delta())
