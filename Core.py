@@ -14,7 +14,27 @@ class Game:
         self.gamestart = round(time.time() * 1000)
         self.level = 1
         self.d = False
-        self.discs = []
+        self.discs = [[3,-1,0],[3,4,0]]
+        self.score = 0
+        self.lives = 2
+
+    def deathreset(self):
+        self.player=[0,0,0]
+        self.enemies=[]
+        self.coilyid=-1
+        self.lives = self.lives-1
+
+    def resetlevel(self):
+        self.board=[[0],[0,0],[0,0,0],[0,0,0,0],[0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0,0]]
+        self.player=[0,0,0]
+        self.enemies=[]
+        self.coilyid=-1
+        self.fps=-1
+        self.tickstart = round(time.time() * 1000)
+        self.gamestart = round(time.time() * 1000)
+        self.level = self.level+1
+        self.d = False
+        self.discs = [[3,-1,0],[3,4,0]] #modifications à effectuer selon niveau
     
     def displaydebug(self):
         if(self.d):
@@ -48,6 +68,7 @@ class Game:
 
     def paintplayerpos(self):
         self.board[self.player[0]][self.player[1]] = min(self.level, self.board[self.player[0]][self.player[1]]+1)
+        self.score+=25
 
     def checkvictory(self):
         for i in range(len(self.board)):
@@ -58,7 +79,9 @@ class Game:
 
     def checkdeath(self):
         if not test_on_board(self.player):
-            return True
+            for disc in self.discs :
+                if disc[0]!=self.player[0] or disc[1]!=self.player[1]:
+                    return True
         #print(self.enemies)
         for i in range(len(self.enemies)):
             if(self.player[0] == self.enemies[i][0]):
@@ -135,6 +158,38 @@ class Game:
             self.summon_red()
         else:
             self.summon_coily()
+
+    def check_disc(self):
+        for i in range(len(self.discs)):
+            if self.player[0]==self.discs[i][0] and self.player[1]==self.discs[i][1]:
+                return i
+        return -1
+    
+    def activate_disc(self,i):
+        if self.discs[i][2]==0:
+            if self.discs[i][1]==-1:
+                self.player=move_up_left(self.player)
+                self.discs[i]=move_up_left(self.discs[i])
+            elif self.discs[i][1]==(self.discs[i][0]+1):
+                self.player=move_up_right(self.player)
+                self.discs[i]=move_up_right(self.discs[i])
+            elif self.discs[i][0]==-2 and self.discs[i][1]!=-1:
+                self.discs[i][1]=-1
+                self.player[1]=-1
+                self.discs[i][2]=GLOBALDELAY
+                self.player[2]=GLOBALDELAY
+            elif self.discs[i][0]==-2:
+                self.discs[i][1]=-666
+                self.player[1]=0
+                self.player[0]=0
+                self.discs[i][2]=GLOBALDELAY
+                self.player[2]=GLOBALDELAY
+            elif self.discs[i][1]==-2:
+                self.player=move_up_right(self.player)
+                self.discs[i]=move_up_right(self.discs[i])
+            elif self.discs[i][1]==(self.discs[i][0]+2):
+                self.player=move_up_left(self.player)
+                self.discs[i]=move_up_left(self.discs[i])
 
 #class Entity:
 #    def __init__(self):

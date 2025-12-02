@@ -33,18 +33,23 @@ while(loop):
         #print("d pressed")
 
     if(game.checkvictory()):
-        print("victory")
-        break
+        game.resetlevel()
+    i=game.check_disc
+    if i!=-1:
+        game.activate_disc(i)
     game.move_all_enemies()
     if(game.checkdeath()):
-        print("defeat")
-        break
+        if game.lives==0:
+            print("defeat")
+            break
+        else :
+            game.deathreset()
     
     game.paintplayerpos()
 
     game.displaydebug()
 
-    if(round(time.time() * 1000)-looper10 > 10000):
+    if(round(time.time() * 1000)-looper10 > 80000/(game.level+10)):
         game.summon_ennemy()
         looper10 = round(time.time() * 1000)
 
