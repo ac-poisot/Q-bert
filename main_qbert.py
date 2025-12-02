@@ -5,6 +5,8 @@ import time
 from Core import *
 #from Graphics import *
 
+MAX_SCORE=1000000 #arret si atteint
+
 pg.init()
 fenetre = pg.display.set_mode((640, 480))
 loop = True

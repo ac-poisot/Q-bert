@@ -1,0 +1,176 @@
+import argparse
+import time
+
+import pygad
+import pygad.torchga as torchga
+import torch
+import torch.nn.functional as F
+
+import main_qbert as q
+import torch_util as torchu
+import util as utl
+
+
+SEED = 142
+N_SOLUTIONS = 100 # Population size
+N_GENERATIONS = 20  # Number of generations
+N_SIM = 1  # Number of simulations
+N_PARENTS_MATING = 5  # Number of solutions to be selected as parents
+PRINT_EVERY = 1
+
+SCOPE = 5
+
+
+def create_model(n_inputs, n_hidden, n_outputs):
+    model = torch.nn.Sequential(torch.nn.Linear(n_inputs, n_hidden),
+                            torch.nn.ReLU(),
+                            torch.nn.Linear(n_hidden, n_hidden),
+                            torch.nn.ReLU(),
+                            torch.nn.Linear(n_hidden, n_hidden),
+                            torch.nn.ReLU(),
+                            torch.nn.Linear(n_hidden, n_outputs))
+    return model
+
+
+def neural_choice(model, state):
+    model.eval()
+    x=[]#TODO
+    input_tnsr=torch.tensor(x,dtype=torch.float32)
+    with torch.no_grad():
+        z = model(input_tnsr)
+    m=0
+    p=-1
+    for i in range(len(z)):
+        if z[i]>m:
+            m=z[i]
+            p=i
+    return p
+
+def fitness_func_b(solution, model, n_sim):
+    # Use the current solution as the model parameters.
+    model_weights_dict = torchga.model_weights_as_dict(model=model, weights_vector=solution)
+    model.load_state_dict(model_weights_dict)
+    # Put the model in evaluation mode (the dropout layers behave differently during evaluation).
+    model.eval()
+    total_score = 0
+    # Simulate games
+    for _ in range(n_sim):
+        #score = flp.play(turtle=False, max_tick=flp.MAX_TICK, bird_choice=lambda state: neural_choice(model, state))
+        score=#TODO
+        total_score += score
+
+    solution_fitness = total_score / n_sim
+    return solution_fitness
+
+################################################################
+###                                                          ###
+### SECTION A MODIFIER POUR Q*BERT                           ###
+###                                                          ###
+################################################################
+
+def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_parents_mating=N_PARENTS_MATING, seed=SEED, save=True):
+    torchu.set_seed(seed)
+
+    # Create the PyTorch model.
+    n_inputs = 60
+    n_hidden = 100
+    n_outputs = 5
+    args = [n_inputs, n_hidden, n_outputs]
+    model = create_model(*args)
+
+    # Create an instance of the pygad.torchga.TorchGA class to build the initial population.
+    torch_ga = torchga.TorchGA(model=model,
+                               num_solutions=n_solutions)
+
+    initial_population = torch_ga.population_weights # Initial population of network weights = Initial weights of the PyTorch models
+
+    def fitness_func(ga_instance, solution, sol_idx):
+        return fitness_func_b(solution, model, n_sim)
+
+    def callback_generation(ga_instance):
+        utl.callback_generation_b(ga_instance, n_generations, t0, PRINT_EVERY)
+
+    # Create an instance of the pygad.GA class
+    # Check the documentation for more information: https://pygad.readthedocs.io/en/latest/pygad.html#pygad-ga-class
+    ga_instance = pygad.GA(num_generations=n_generations,
+                           num_parents_mating=n_parents_mating,
+                           initial_population=initial_population,
+                           fitness_func=fitness_func,
+                           on_generation=callback_generation,
+                           random_seed=seed,
+                           stop_criteria="reach_%d" % q.MAX_SCORE)
+
+    print("Begin learning...")
+    t0 = time.time()
+    # Start the genetic algorithm evolution.
+    ga_instance.run()
+    print("Learning finished")
+
+    # After the generations complete, some plots are shown that summarize how the outputs/fitness values evolve over generations.
+    # ga_instance.plot_fitness(title="Disk prediction - Iteration vs. Fitness", linewidth=4)
+
+    # Returning the details of the best solution.
+    best_sol, best_sol_fitness, best_sol_idx = ga_instance.best_solution()
+    print("Fitness value of the best solution = {solution_fitness}".format(solution_fitness=best_sol_fitness))
+    print("Index of the best solution : {solution_idx}".format(solution_idx=best_sol_idx))
+
+    # Fetch the parameters of the best solution.
+    best_solution_weights = torchga.model_weights_as_dict(model=model, weights_vector=best_sol)
+    if save:
+        torchu.save_model(best_solution_weights, args, best_sol_fitness, n_generations, prefix="qbot_")
+    model.load_state_dict(best_solution_weights)
+    test(model=model)
+
+
+def test(model=None, model_file_path=None, seed=SEED):
+    torchu.set_seed(seed)
+
+    if model is None:
+        model = torchu.load_model(model_file_path, create_model)
+
+    model.eval()
+    #score = flp.play(turtle=True, max_tick=flp.MAX_TICK, bird_choice=lambda state: neural_choice(model, state))
+    score=#TODO identique
+    print(score)
+
+
+# MAIN  ################################################################################################################
+
+def parse_args():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--mode", type=str, choices=["train", "test"], default="train")
+    parser.add_argument("--n_solutions", "-nsol", type=int, default=N_SOLUTIONS,
+                        help="population size")
+    parser.add_argument("--n_generations", "-ngen", type=int, default=N_GENERATIONS,
+                        help="number of generations")
+    parser.add_argument("--n_simulations", "-nsim", type=int, default=N_SIM,
+                        help="number of random simulations run to compute fitness")
+    parser.add_argument("--n_parents_mating", "-npar", type=int, default=N_PARENTS_MATING,
+                        help="number of solutions combined during crossover")
+    parser.add_argument("--seed", type=int, default=SEED,
+                        help="random seed for initialization")
+    parser.add_argument("--dont_save_model", "-nomod", action="store_true",
+                        help="do not save trained model")
+    parser.add_argument("--model_file", "-modf", type=str,
+                        help="model to load for testing")
+
+    args = parser.parse_args()
+    return args
+
+
+def main(args):
+    if args.mode == "train":
+        train(n_solutions=args.n_solutions,
+              n_generations=args.n_generations,
+              n_sim=args.n_simulations,
+              n_parents_mating=args.n_parents_mating,
+              seed=args.seed,
+              save=not args.dont_save_model)
+    elif args.mode == "test":
+        test(model_file_path=args.model_file,
+             seed=args.seed)
+
+
+if __name__ == "__main__":
+    main(parse_args())
