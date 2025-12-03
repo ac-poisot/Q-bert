@@ -36,7 +36,7 @@ while(loop):
 
     if(game.checkvictory()):
         game.resetlevel()
-    i=game.check_disc
+    i=game.check_disc()
     if i!=-1:
         game.activate_disc(i)
     game.move_all_enemies()
