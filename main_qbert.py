@@ -6,11 +6,22 @@ from Core import *
 #from Graphics import *
 
 MAX_SCORE=1000000 #arret si atteint
+MAX_DURATION = 60  # In seconds
+TICK_DURATION = 50  # In milliseconds
+MAX_TICK = int(1000 * MAX_DURATION / TICK_DURATION)
 
 
-def play(player=ia):
+def play(draw=True, player=ia, max_tick, on_start=None, on_step=None):
+""" 
+arguments :
+- draw : permet de savoir si on dessine
+- player : sert a savoir si l'ia joue ou si un joueur humain joue
+- max_tick : le nombre maximal de tick
+- on_start : permet de savoir si on est au debut du jeu
+- on_step :  assume que c'etait quand flappy sautait, pour nous cela sera le deplacement (on_move ?)
 
-def main():
+return :
+- score : le score"""
     pg.init()
     fenetre = pg.display.set_mode((640, 480))
     loop = True
@@ -65,3 +76,13 @@ def main():
         #time.sleep(max(0, (16-game.delta())/1000))
 
     pg.quit()
+    return game.score
+
+def main() :
+    max_tick = int(1000 * args.max_duration / TICK_DURATION) if args.max_duration is not None else args.max_duration
+    player = ia if args.player == "ia" else humain
+    score = play(draw=True, max_tick=max_tick, player=player)
+    print(score)
+
+if __name__ == "__main__":
+    main(parse_args)

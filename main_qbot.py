@@ -20,6 +20,10 @@ PRINT_EVERY = 1
 
 SCOPE = 5
 
+MAX_DURATION = 60  # In seconds
+TICK_DURATION = 50  # In milliseconds
+MAX_TICK = int(1000 * MAX_DURATION / TICK_DURATION)
+
 
 def create_model(n_inputs, n_hidden, n_outputs):
     model = torch.nn.Sequential(torch.nn.Linear(n_inputs, n_hidden),
@@ -60,7 +64,7 @@ def fitness_func_b(solution, model, n_sim):
     # Simulate games
     for _ in range(n_sim):
         #score = flp.play(turtle=False, max_tick=flp.MAX_TICK, bird_choice=lambda state: neural_choice(model, state))
-        score= game.score #ou game.play(plein d'argumentss)
+        score= game.play(draw=False, max_tick=MAX_TICK, player=ia, state: neural_choice(model,state))
         total_score += score
 
     solution_fitness = total_score / n_sim
@@ -134,7 +138,7 @@ def test(model=None, model_file_path=None, seed=SEED):
 
     model.eval()
     #score = flp.play(turtle=True, max_tick=flp.MAX_TICK, bird_choice=lambda state: neural_choice(model, state))
-    score= game.score #ou game.play(plein d'argumentss)
+    score= game.play(draw=False, max_tick=MAX_TICK, player=ia, state: neural_choice(model,state))
     print(score)
 
 
