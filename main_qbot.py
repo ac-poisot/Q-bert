@@ -34,7 +34,11 @@ def create_model(n_inputs, n_hidden, n_outputs):
 
 def neural_choice(model, state):
     model.eval()
-    x=[]#TODO
+    # def x done
+    x=[game.player[0], game.player[1], game.player[2], game.disc[0], game.disc[1]]
+    for i in range(7):
+        for j in range(len(game.board[i])):
+            x.append(game.board[i][j])
     input_tnsr=torch.tensor(x,dtype=torch.float32)
     with torch.no_grad():
         z = model(input_tnsr)
@@ -56,7 +60,7 @@ def fitness_func_b(solution, model, n_sim):
     # Simulate games
     for _ in range(n_sim):
         #score = flp.play(turtle=False, max_tick=flp.MAX_TICK, bird_choice=lambda state: neural_choice(model, state))
-        score=#TODO
+        score= game.score #ou game.play(plein d'argumentss)
         total_score += score
 
     solution_fitness = total_score / n_sim
@@ -130,7 +134,7 @@ def test(model=None, model_file_path=None, seed=SEED):
 
     model.eval()
     #score = flp.play(turtle=True, max_tick=flp.MAX_TICK, bird_choice=lambda state: neural_choice(model, state))
-    score=#TODO identique
+    score= game.score #ou game.play(plein d'argumentss)
     print(score)
 
 
