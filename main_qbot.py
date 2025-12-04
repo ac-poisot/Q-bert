@@ -38,11 +38,25 @@ def create_model(n_inputs, n_hidden, n_outputs):
 
 def neural_choice(model, state):
     model.eval()
-    # def x done
     x=[game.player[0], game.player[1], game.player[2], game.disc[0], game.disc[1]]
     for i in range(7):
         for j in range(len(game.board[i])):
             x.append(game.board[i][j])
+    py = game.player[1]
+    b1 = None # b1 est plus proche de py que b2
+    b2 = None
+    for enemie in game.enemie:
+        # en fait il faut juste mettre les balles les plus proches juste au dessus de Q*bert
+        if (enemie[1] < py) and ((b1 is None) or (enemie[1] > b1[1])):
+            b2 = b1
+            b1 = enemie
+        elif (enemie[1] < py) and ((b2 is None) or (enemie[1]<b1[1] and enemie[1]>b2[1])):
+            b2 = enemie
+    x.append(b1)
+    x.append(b2)
+    for i in range(4*2):
+        x.append(None) # les ennemis qu'on a pas encore
+        # sauf qu'ils sont pas encore crees mais voila quoi
     input_tnsr=torch.tensor(x,dtype=torch.float32)
     with torch.no_grad():
         z = model(input_tnsr)
@@ -63,8 +77,7 @@ def fitness_func_b(solution, model, n_sim):
     total_score = 0
     # Simulate games
     for _ in range(n_sim):
-        #score = flp.play(turtle=False, max_tick=flp.MAX_TICK, bird_choice=lambda state: neural_choice(model, state))
-        score= game.play(draw=False, max_tick=MAX_TICK, player=ia, state: neural_choice(model,state))
+        score= q.play(draw=False, max_tick=MAX_TICK, player=lambda state: neural_choice(model,state))
         total_score += score
 
     solution_fitness = total_score / n_sim
@@ -137,8 +150,7 @@ def test(model=None, model_file_path=None, seed=SEED):
         model = torchu.load_model(model_file_path, create_model)
 
     model.eval()
-    #score = flp.play(turtle=True, max_tick=flp.MAX_TICK, bird_choice=lambda state: neural_choice(model, state))
-    score= game.play(draw=False, max_tick=MAX_TICK, player=ia, state: neural_choice(model,state))
+    score= q.play(draw=False, max_tick=MAX_TICK, player=lambda state: neural_choice(model,state))
     print(score)
 
 
