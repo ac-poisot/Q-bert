@@ -121,7 +121,7 @@ class Game:
             coily=move_down_left(coily)
         else:
             coily=move_up_right(coily)
-        coily[2]+=5
+        coily[2]+=25
         return coily
     
     def move_all_enemies(self):
@@ -144,7 +144,7 @@ class Game:
                         current_ennemy=self.coily_move()
                     self.enemies[i]=current_ennemy
             else:
-                self.enemies[i][2]+=-1
+                self.enemies[i][2]=max(0,self.ennemies[i][2]-self.delta())
 
     def summon_ennemy(self):
         test_coily=False
