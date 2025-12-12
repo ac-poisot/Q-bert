@@ -22,7 +22,8 @@ for i in range(7):
 
 qbert = pygame.image.load("frame/qbert_left_down.png").convert_alpha() #parce que png c'est bien
 qbert_rect = qbert.get_rect()
-qbert_rect.topleft = (295, 90)
+qbert_beg = (295,90)
+qbert_rect.topleft = qbert_beg
 
 #fenetre.blit(fond, (0,0))
 continuer = True
@@ -32,38 +33,50 @@ while continuer :
             continuer = False
         if event.type == KEYDOWN :
             if event.key == K_LEFT :
-                if qbert_rect.left>=0 :
+                if qbert_rect.left>=-10 :
                     qbert_rect = qbert_rect.move(-50,75)
                     move_down_left(g.player)
-                    if (g.board[g.player[0]][g.player[1]] == 0):
+                    if g.checkdeath():
+                        g.deathreset()
+                        qbert_rect.topleft = qbert_beg
+                    elif (g.board[g.player[0]][g.player[1]] == 0):
                         g.board[g.player[0]][g.player[1]] = 1
                         liste_res[g.player[0]][g.player[1]] = liste_brown[g.player[0]][g.player[1]]
             if event.key == K_RIGHT :
-                if qbert_rect.right<=700 :
+                if qbert_rect.right<=710 :
                     qbert_rect = qbert_rect.move(50,-75)
                     move_up_right(g.player)
-                    if (g.board[g.player[0]][g.player[1]] == 0):
+                    if g.checkdeath():
+                        g.deathreset()
+                        qbert_rect.topleft = qbert_beg
+                    elif (g.board[g.player[0]][g.player[1]] == 0):
                         g.board[g.player[0]][g.player[1]] = 1
                         liste_res[g.player[0]][g.player[1]] = liste_brown[g.player[0]][g.player[1]]
             if event.key == K_UP :
-                if qbert_rect.left>=0 :
+                if qbert_rect.left>=-10 :
                     qbert_rect = qbert_rect.move(-50,-75)
                     move_up_left(g.player)
-                    if (g.board[g.player[0]][g.player[1]] == 0):
+                    if g.checkdeath():
+                        g.deathreset()
+                        qbert_rect.topleft = qbert_beg
+                    elif (g.board[g.player[0]][g.player[1]] == 0):
                         g.board[g.player[0]][g.player[1]] = 1
                         liste_res[g.player[0]][g.player[1]] = liste_brown[g.player[0]][g.player[1]]
             if event.key == K_DOWN :
-                if qbert_rect.right<=700 :
+                if qbert_rect.right<=710 :
                     qbert_rect = qbert_rect.move(50,75)
                     move_down_right(g.player)
-                    if (g.board[g.player[0]][g.player[1]] == 0):
+                    if g.checkdeath():
+                        g.deathreset()
+                        qbert_rect.topleft = qbert_beg
+                    elif (g.board[g.player[0]][g.player[1]] == 0):
                         g.board[g.player[0]][g.player[1]] = 1
                         liste_res[g.player[0]][g.player[1]] = liste_brown[g.player[0]][g.player[1]]
     for i in range(7):
         for j in range(len(liste_cases[i])):
             fenetre.blit(liste_res[i][j], (300+j*100-50*i,150+75*i))
     fenetre.blit(qbert, qbert_rect)
-    if g.checkvictory():
+    if g.lives == 0 or g.checkvictory():
         continuer = False
     pygame.display.update()
 
