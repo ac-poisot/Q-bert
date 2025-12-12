@@ -79,9 +79,11 @@ class Game:
 
     def checkdeath(self):
         if not test_on_board(self.player):
+            on_disk = False
             for disc in self.discs :
-                if disc[0]!=self.player[0] or disc[1]!=self.player[1]:
-                    return True
+                if disc[0]!=self.player[0] and disc[1]!=self.player[1]:
+                    on_disk = True
+            return on_disk
         #print(self.enemies)
         for i in range(len(self.enemies)):
             if(self.player[0] == self.enemies[i][0]):
