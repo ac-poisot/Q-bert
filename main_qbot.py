@@ -6,7 +6,7 @@ import pygad.torchga as torchga
 import torch
 import torch.nn.functional as F
 
-import main_qbert as q
+import graphisme as q
 import torch_util as torchu
 import util as utl
 
@@ -36,7 +36,7 @@ def create_model(n_inputs, n_hidden, n_outputs):
     return model
 
 
-def neural_choice(model, state):
+def neural_choice(model, game):
     model.eval()
     x=[game.player[0], game.player[1], game.player[2], game.disc[0], game.disc[1]]
     for i in range(7):
@@ -45,7 +45,7 @@ def neural_choice(model, state):
     py = game.player[1]
     b1 = None # b1 est plus proche de py que b2
     b2 = None
-    for enemie in game.enemie:
+    for enemie in game.enemies:
         # en fait il faut juste mettre les balles les plus proches juste au dessus de Q*bert
         if (enemie[1] < py) and ((b1 is None) or (enemie[1] > b1[1])):
             b2 = b1
@@ -77,7 +77,7 @@ def fitness_func_b(solution, model, n_sim):
     total_score = 0
     # Simulate games
     for _ in range(n_sim):
-        score= q.play(draw=False, max_tick=MAX_TICK, player=lambda state: neural_choice(model,state))
+        score= q.play(draw=False, player=lambda state: neural_choice(model,state))
         total_score += score
 
     solution_fitness = total_score / n_sim
@@ -85,7 +85,7 @@ def fitness_func_b(solution, model, n_sim):
 
 ################################################################
 ###                                                          ###
-### SECTION A MODIFIER POUR Q*BERT                           ###
+### SECTION SPECIFIQUE POUR Q*BERT                           ###
 ###                                                          ###
 ################################################################
 
@@ -150,7 +150,7 @@ def test(model=None, model_file_path=None, seed=SEED):
         model = torchu.load_model(model_file_path, create_model)
 
     model.eval()
-    score= q.play(draw=False, max_tick=MAX_TICK, player=lambda state: neural_choice(model,state))
+    score= q.play(draw=False, player=lambda state: neural_choice(model,state))
     print(score)
 
 

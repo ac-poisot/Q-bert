@@ -2,7 +2,9 @@ import pygame
 from pygame.locals import *
 from Core import *
 
-def play():
+MAX_SCORE=7000
+
+def play(draw=True, player=None, on_start=None, on_step=None):
     pygame.init()
     #pygame.key.set_repeat(400, 30) # delai avant cte deplacement et temps entre deplacement #pourra servir pour le deplacement des ennemis
 
@@ -50,7 +52,7 @@ def play():
                         if g.checkdeath():
                             g.deathreset()
                             qbert_rect.topleft = qbert_beg
-                        elif g.check_disc() != -1:
+                        elif g.check_disc() != -1:#TODO actualiser par rapport mvt réel disques (disque temp allégés)
                             g.activate_disc(g.check_disc())
                             qbert_rect.topleft = qbert_beg
                         elif (g.board[g.player[0]][g.player[1]] == 0):
@@ -126,7 +128,8 @@ def play():
 ########################## MAIN ##############################################
 
 def main() :
-    score = play()
+    player = None
+    score = play(draw=True,player=player)
     print(score)
 
 if __name__ == "__main__":

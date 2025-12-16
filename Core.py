@@ -168,30 +168,32 @@ class Game:
         return -1
     
     def activate_disc(self,i):
-        if self.discs[i][2]==0:
-            if self.discs[i][1]==-1:
-                self.player=move_up_left(self.player)
-                self.discs[i]=move_up_left(self.discs[i])
-            elif self.discs[i][1]==(self.discs[i][0]+1):
-                self.player=move_up_right(self.player)
-                self.discs[i]=move_up_right(self.discs[i])
-            elif self.discs[i][0]==-2 and self.discs[i][1]!=-1:
-                self.discs[i][1]=-1
-                self.player[1]=-1
-                self.discs[i][2]=GLOBALDELAY
-                self.player[2]=GLOBALDELAY
-            elif self.discs[i][0]==-2:
-                self.discs[i][1]=-666
-                self.player[1]=0
-                self.player[0]=0
-                self.discs[i][2]=GLOBALDELAY
-                self.player[2]=GLOBALDELAY
-            elif self.discs[i][1]==-2:
-                self.player=move_up_right(self.player)
-                self.discs[i]=move_up_right(self.discs[i])
-            elif self.discs[i][1]==(self.discs[i][0]+2):
-                self.player=move_up_left(self.player)
-                self.discs[i]=move_up_left(self.discs[i])
+        #if self.discs[i][2]==0:
+        #    if self.discs[i][1]==-1:
+        #        self.player=move_up_left(self.player)
+        #        self.discs[i]=move_up_left(self.discs[i])
+        #    elif self.discs[i][1]==(self.discs[i][0]+1):
+        #        self.player=move_up_right(self.player)
+        #        self.discs[i]=move_up_right(self.discs[i])
+        #    elif self.discs[i][0]==-2 and self.discs[i][1]!=-1:
+        #        self.discs[i][1]=-1
+        #        self.player[1]=-1
+        #        self.discs[i][2]=GLOBALDELAY
+        #        self.player[2]=GLOBALDELAY
+        #    elif self.discs[i][0]==-2:
+        #        self.discs[i][1]=-666
+        #        self.player[1]=0
+        #        self.player[0]=0
+        #        self.discs[i][2]=GLOBALDELAY
+        #        self.player[2]=GLOBALDELAY
+        #    elif self.discs[i][1]==-2:
+        #        self.player=move_up_right(self.player)
+        #        self.discs[i]=move_up_right(self.discs[i])
+        #    elif self.discs[i][1]==(self.discs[i][0]+2):
+        #        self.player=move_up_left(self.player)
+        #        self.discs[i]=move_up_left(self.discs[i])
+        self.player=[0,0,GLOBALDELAY]
+        self.discs[i][1]=-666
 
 #class Entity:
 #    def __init__(self):
