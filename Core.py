@@ -16,7 +16,7 @@ class Game:
         self.d = False
         self.discs = [[3,-1,0],[3,4,0]]
         self.score = 0
-        self.lives = 2
+        self.lives = 3
 
     def deathreset(self):
         self.player=[0,0,0]
@@ -67,7 +67,7 @@ class Game:
         #time.sleep(0.00001)
 
     def paintplayerpos(self):
-        self.board[self.player[0]][self.player[1]] = min(self.level, self.board[self.player[0]][self.player[1]]+1)
+        self.board[self.player[0]][self.player[1]] = min(1, self.board[self.player[0]][self.player[1]]+1)
         self.score+=25
 
     def checkvictory(self):
@@ -146,7 +146,7 @@ class Game:
                         current_ennemy=self.coily_move()
                     self.enemies[i]=current_ennemy
             else:
-                self.enemies[i][2]=max(0,self.ennemies[i][2]-self.delta())
+                self.enemies[i][2]=max(0,self.enemies[i][2]-self.delta())
 
     def summon_ennemy(self):
         test_coily=False
