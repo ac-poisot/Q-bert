@@ -41,7 +41,7 @@ while(loop):
         break
     
     game.paintplayerpos()
-
+    
     game.displaydebug()
 
     if(round(time.time() * 1000)-looper10 > 10000):
