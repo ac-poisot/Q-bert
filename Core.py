@@ -1,7 +1,18 @@
+import pygame as pg
 from random import randint
 import time
 
 GLOBALDELAY = 500
+
+def simple_argmax(array):
+    res = array[0]
+    ires = 0
+    lenght = len(array)
+    for i in range(lenght):
+        if(array[i] > res):
+            res = array[i]
+            ires = i
+    return ires
 
 class Game:
     def __init__(self):
@@ -194,6 +205,29 @@ class Game:
         #        self.discs[i]=move_up_left(self.discs[i])
         self.player=[0,0,GLOBALDELAY]
         self.discs[i][1]=-666
+    
+    def getPlayerInput(self):
+        inputs = [0,0,0,0,1]
+        if(pg.key.get_pressed()[pg.K_z] and (self.player[2] == 0)):
+            inputs = [1,0,0,0,0]
+        elif(pg.key.get_pressed()[pg.K_q] and (self.player[2] == 0)):
+            inputs = [0,1,0,0,0]
+        elif(pg.key.get_pressed()[pg.K_s] and (self.player[2] == 0)):
+            inputs = [0,0,1,0,0]
+        elif(pg.key.get_pressed()[pg.K_d] and (self.player[2] == 0)):
+            inputs = [0,0,0,1,0]
+        return inputs
+    
+    def applyInput(inputs, self):
+        chosenInput = simple_argmax(inputs)
+        if(chosenInput == 0):
+            move_up_right(self.player)
+        elif(chosenInput == 1):
+            move_up_left(self.player)
+        elif(chosenInput == 2):
+            move_down_left(self.player)
+        elif(chosenInput == 3):
+            move_down_right(self.player)
 
 #class Entity:
 #    def __init__(self):
