@@ -38,7 +38,7 @@ def create_model(n_inputs, n_hidden, n_outputs):
 
 def neural_choice(model, game):
     model.eval()
-    x=[game.player[0], game.player[1], game.player[2], game.disc[0], game.disc[1]]
+    x=[game.player[0], game.player[1], game.player[2], game.discs[0][0], game.discs[0][1],game.discs[1][0],game.discs[1][1]]
     for i in range(7):
         for j in range(len(game.board[i])):
             x.append(game.board[i][j])
@@ -52,21 +52,31 @@ def neural_choice(model, game):
             b1 = enemie
         elif (enemie[1] < py) and ((b2 is None) or (enemie[1]<b1[1] and enemie[1]>b2[1])):
             b2 = enemie
-    x.append(b1)
-    x.append(b2)
-    for i in range(4*2):
-        x.append(None) # les ennemis qu'on a pas encore
+    if b1!=None:
+        x.append(b1[0])
+        x.append(b1[1])
+    else:
+        x.append(-1)
+        x.append(-1)
+    if b2!=None:
+        x.append(b2[0])
+        x.append(b2[1])
+    else:
+        x.append(-1)
+        x.append(-1)
+    for i in range(5*2):
+        x.append(-1) # les ennemis qu'on a pas encore
         # sauf qu'ils sont pas encore crees mais voila quoi
     input_tnsr=torch.tensor(x,dtype=torch.float32)
     with torch.no_grad():
         z = model(input_tnsr)
-    m=0
-    p=-1
-    for i in range(len(z)):
-        if z[i]>m:
-            m=z[i]
-            p=i
-    return p
+    #m=0
+    #p=-1
+    #for i in range(len(z)):
+    #    if z[i]>m:
+    #        m=z[i]
+    #        p=i
+    return z
 
 def fitness_func_b(solution, model, n_sim):
     # Use the current solution as the model parameters.
@@ -93,7 +103,7 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
     torchu.set_seed(seed)
 
     # Create the PyTorch model.
-    n_inputs = 60
+    n_inputs = 49
     n_hidden = 100
     n_outputs = 5
     args = [n_inputs, n_hidden, n_outputs]
@@ -143,14 +153,17 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
     test(model=model)
 
 
-def test(model=None, model_file_path=None, seed=SEED):
+def test(model=None, model_file_path=None, seed=SEED,Final_test=False):
     torchu.set_seed(seed)
 
     if model is None:
         model = torchu.load_model(model_file_path, create_model)
 
     model.eval()
-    score= q.play(draw=False, player=lambda state: neural_choice(model,state))
+    if Final_test:
+        score= q.play(draw=True, player=lambda state: neural_choice(model,state))
+    else:
+        score= q.play(draw=False, player=lambda state: neural_choice(model,state))
     print(score)
 
 
@@ -189,7 +202,7 @@ def main(args):
               save=not args.dont_save_model)
     elif args.mode == "test":
         test(model_file_path=args.model_file,
-             seed=args.seed)
+             seed=args.seed,Final_test=True)
 
 
 if __name__ == "__main__":

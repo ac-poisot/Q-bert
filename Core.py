@@ -1,7 +1,18 @@
+import pygame as pg
 from random import randint
 import time
 
 GLOBALDELAY = 500
+
+def simple_argmax(array):
+    res = array[0]
+    ires = 0
+    lenght = len(array)
+    for i in range(lenght):
+        if(array[i] > res):
+            res = array[i]
+            ires = i
+    return ires
 
 class Game:
     def __init__(self):
@@ -194,6 +205,55 @@ class Game:
         #        self.discs[i]=move_up_left(self.discs[i])
         self.player=[0,0,GLOBALDELAY]
         self.discs[i][1]=-666
+    
+    def getPlayerInput(self):
+        pg.event.get()
+        inputs = [0,0,0,0,1]
+        if((pg.key.get_pressed()[pg.K_z] or pg.key.get_pressed()[pg.K_UP]) and (self.player[2] == 0)):
+            #print("qbert_change2")
+            inputs = [1,0,0,0,0]
+        elif((pg.key.get_pressed()[pg.K_q] or pg.key.get_pressed()[pg.K_LEFT]) and (self.player[2] == 0)):
+            #print("qbert_change2")
+            inputs = [0,1,0,0,0]
+        elif((pg.key.get_pressed()[pg.K_s] or pg.key.get_pressed()[pg.K_DOWN]) and (self.player[2] == 0)):
+            #print("qbert_change2")
+            inputs = [0,0,1,0,0]
+        elif((pg.key.get_pressed()[pg.K_d] or pg.key.get_pressed()[pg.K_RIGHT]) and (self.player[2] == 0)):
+            #print("qbert_change2")
+            inputs = [0,0,0,1,0]
+        return inputs
+    
+    def applyInput(self, inputs):
+        chosenInput = simple_argmax(inputs)
+        if(chosenInput == 0):
+            move_up_right(self.player)
+        elif(chosenInput == 1):
+            move_up_left(self.player)
+        elif(chosenInput == 2):
+            move_down_left(self.player)
+        elif(chosenInput == 3):
+            move_down_right(self.player)
+
+    def applyInputGVer(self, inputs, qbert_rect):
+        chosenInput = simple_argmax(inputs)
+        #print(inputs)
+        if(chosenInput == 0):
+            #print("qbert_change")
+            move_up_right(self.player)
+            qbert_rect = qbert_rect.move(50,-75)
+        elif(chosenInput == 1):
+            #print("qbert_change")
+            move_up_left(self.player)
+            qbert_rect = qbert_rect.move(-50,-75)
+        elif(chosenInput == 2):
+            #print("qbert_change")
+            move_down_left(self.player)
+            qbert_rect = qbert_rect.move(-50,75)
+        elif(chosenInput == 3):
+            #print("qbert_change")
+            move_down_right(self.player)
+            qbert_rect = qbert_rect.move(50,75)
+        return qbert_rect
 
 #class Entity:
 #    def __init__(self):

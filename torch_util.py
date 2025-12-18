@@ -25,7 +25,7 @@ def save_model(state_dict, args, fitness, generation, prefix=""):
 
 
 def load_model(model_file_path, create_func):
-    checkpoint = torch.load(model_file_path)
+    checkpoint = torch.load(model_file_path,weights_only=False)
     state_dict = checkpoint["state_dict"]
     args = checkpoint["args"]
     model = create_func(*args)
