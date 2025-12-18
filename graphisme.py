@@ -3,6 +3,7 @@ from pygame.locals import *
 from Core import *
 
 MAX_SCORE=7000
+GLOBALDELAY = 500
 
 def play(draw=True, player=None, on_start=None, on_step=None):
     pygame.init()
@@ -41,62 +42,27 @@ def play(draw=True, player=None, on_start=None, on_step=None):
     fenetre.blit(fond, (0,0))
     continuer = True
     while continuer :
+        #print("loop")
+        g.tickstart = round(time.time() * 1000)
         for event in pygame.event.get():
             if event.type == QUIT:
                 continuer = False
-            if event.type == KEYDOWN :
-                if event.key == K_LEFT :
-                    if qbert_rect.left>=-10 :
-                        qbert_rect = qbert_rect.move(-50,75)
-                        move_down_left(g.player)
-                        if g.checkdeath():
-                            g.deathreset()
-                            qbert_rect.topleft = qbert_beg
-                        elif g.check_disc() != -1:#TODO actualiser par rapport mvt réel disques (disque temp allégés)
-                            g.activate_disc(g.check_disc())
-                            qbert_rect.topleft = qbert_beg
-                        elif (g.board[g.player[0]][g.player[1]] == 0):
-                            g.paintplayerpos()
-                            liste_res[g.player[0]][g.player[1]] = liste_brown[g.player[0]][g.player[1]]
-                if event.key == K_RIGHT :
-                    if qbert_rect.right<=710 :
-                        qbert_rect = qbert_rect.move(50,-75)
-                        move_up_right(g.player)
-                        if g.checkdeath():
-                            g.deathreset()
-                            qbert_rect.topleft = qbert_beg
-                        elif g.check_disc() != -1:
-                            g.activate_disc(g.check_disc())
-                            qbert_rect.topleft = qbert_beg
-                        elif (g.board[g.player[0]][g.player[1]] == 0):
-                            g.paintplayerpos()
-                            liste_res[g.player[0]][g.player[1]] = liste_brown[g.player[0]][g.player[1]]
-                if event.key == K_UP :
-                    if qbert_rect.left>=-10 :
-                        qbert_rect = qbert_rect.move(-50,-75)
-                        move_up_left(g.player)
-                        if g.checkdeath():
-                            g.deathreset()
-                            qbert_rect.topleft = qbert_beg
-                        elif g.check_disc() != -1:
-                            g.activate_disc(g.check_disc())
-                            qbert_rect.topleft = qbert_beg
-                        elif (g.board[g.player[0]][g.player[1]] == 0):
-                            g.paintplayerpos()
-                            liste_res[g.player[0]][g.player[1]] = liste_brown[g.player[0]][g.player[1]]
-                if event.key == K_DOWN :
-                    if qbert_rect.right<=710 :
-                        qbert_rect = qbert_rect.move(50,75)
-                        move_down_right(g.player)
-                        if g.checkdeath():
-                            g.deathreset()
-                            qbert_rect.topleft = qbert_beg
-                        elif g.check_disc() != -1:
-                            g.activate_disc(g.check_disc())
-                            qbert_rect.topleft = qbert_beg
-                        elif (g.board[g.player[0]][g.player[1]] == 0):
-                            g.paintplayerpos()
-                            liste_res[g.player[0]][g.player[1]] = liste_brown[g.player[0]][g.player[1]]
+
+        inputs = g.getPlayerInput()
+        if(draw):
+            qbert_rect = g.applyInputGVer(inputs, qbert_rect)
+        else:
+            g.applyInput(inputs)
+        
+        if g.checkdeath():
+            g.deathreset()
+            qbert_rect.topleft = qbert_beg
+        elif g.check_disc() != -1:#TODO actualiser par rapport mvt réel disques (disque temp allégés)
+            g.activate_disc(g.check_disc())
+            qbert_rect.topleft = qbert_beg
+        elif (g.board[g.player[0]][g.player[1]] == 0):
+            g.paintplayerpos()
+            liste_res[g.player[0]][g.player[1]] = liste_brown[g.player[0]][g.player[1]]
 
         fenetre.blit(fond, (0,0))
         for i in range(7):
@@ -121,6 +87,13 @@ def play(draw=True, player=None, on_start=None, on_step=None):
                     fenetre.blit(liste_res[i][j], (300+j*100-50*i,150+75*i))
             qbert_rect.topleft = qbert_beg
         pygame.display.update()
+        #if(round(time.time() * 1000)-looper10 > 80000/(game.level+10)):
+        #    g.summon_ennemy()
+        #    looper10 = round(time.time() * 1000)
+
+        if(g.player[2]>0):
+            #print(max(0, g.player[2]-g.delta()))
+            g.player[2] = max(0, g.player[2]-g.delta())
 
     pygame.quit()
     return g.score

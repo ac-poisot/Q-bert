@@ -207,18 +207,23 @@ class Game:
         self.discs[i][1]=-666
     
     def getPlayerInput(self):
+        pg.event.get()
         inputs = [0,0,0,0,1]
         if(pg.key.get_pressed()[pg.K_z] and (self.player[2] == 0)):
+            #print("qbert_change2")
             inputs = [1,0,0,0,0]
         elif(pg.key.get_pressed()[pg.K_q] and (self.player[2] == 0)):
+            #print("qbert_change2")
             inputs = [0,1,0,0,0]
         elif(pg.key.get_pressed()[pg.K_s] and (self.player[2] == 0)):
+            #print("qbert_change2")
             inputs = [0,0,1,0,0]
         elif(pg.key.get_pressed()[pg.K_d] and (self.player[2] == 0)):
+            #print("qbert_change2")
             inputs = [0,0,0,1,0]
         return inputs
     
-    def applyInput(inputs, self):
+    def applyInput(self, inputs):
         chosenInput = simple_argmax(inputs)
         if(chosenInput == 0):
             move_up_right(self.player)
@@ -228,6 +233,27 @@ class Game:
             move_down_left(self.player)
         elif(chosenInput == 3):
             move_down_right(self.player)
+
+    def applyInputGVer(self, inputs, qbert_rect):
+        chosenInput = simple_argmax(inputs)
+        #print(inputs)
+        if(chosenInput == 0):
+            #print("qbert_change")
+            move_up_right(self.player)
+            qbert_rect = qbert_rect.move(50,-75)
+        elif(chosenInput == 1):
+            #print("qbert_change")
+            move_up_left(self.player)
+            qbert_rect = qbert_rect.move(-50,-75)
+        elif(chosenInput == 2):
+            #print("qbert_change")
+            move_down_left(self.player)
+            qbert_rect = qbert_rect.move(-50,75)
+        elif(chosenInput == 3):
+            #print("qbert_change")
+            move_down_right(self.player)
+            qbert_rect = qbert_rect.move(50,75)
+        return qbert_rect
 
 #class Entity:
 #    def __init__(self):
