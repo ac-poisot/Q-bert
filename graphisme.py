@@ -65,7 +65,8 @@ def play(draw=True, player=None, on_start=None, on_step=None):
                 qbert_rect.topleft = qbert_beg
         elif g.check_disc() != -1:#TODO actualiser par rapport mvt réel disques (disque temp allégés)
             g.activate_disc(g.check_disc())
-            qbert_rect.topleft = qbert_beg
+            if draw:
+                qbert_rect.topleft = qbert_beg
         elif (g.board[g.player[0]][g.player[1]] == 0):
             g.paintplayerpos()
             if draw:
