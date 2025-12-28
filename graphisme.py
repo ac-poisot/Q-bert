@@ -5,6 +5,7 @@ from Core import *
 MAX_SCORE= 7000
 MAX_IA_TURN = 5000
 GLOBALDELAY = 100
+SPAWNDELAY = 40
 
 def play(draw=True, player=None, on_start=None, on_step=None):
     pygame.init()
@@ -44,6 +45,7 @@ def play(draw=True, player=None, on_start=None, on_step=None):
         liste_ennemies = []
         fenetre.blit(fond, (0,0))
     continuer = True
+    SpawnLoop=0
     while continuer :
         #print("loop")
         g.tickstart = round(time.time() * 1000)
@@ -98,19 +100,19 @@ def play(draw=True, player=None, on_start=None, on_step=None):
                 qbert_rect.topleft = qbert_beg
 
         #ennemies
-        looper10=10#valeur looper10 à définir
-        if(round(time.time() * 1000)-looper10 > 80000/(g.level+10)):
+        if(SpawnLoop > GLOBALDELAY*SPAWNDELAY):
+            SpawnLoop=0
             g.summon_ennemy()
             if draw:
                 if (g.enemies[-1][3]==0):
-                    liste_ennemies.append(pygame.image.load("frame/red_ball.png").convert_alpha())
+                    liste_ennemies.append(pygame.image.load("frame/disk.png").convert_alpha())
                 if (g.enemies[-1][3]==1):
-                    liste_ennemies.append(pygame.image.load("frame/red_ball.png").convert_alpha())#passer à une balle violette
+                    liste_ennemies.append(pygame.image.load("frame/disk.png").convert_alpha())#passer à une balle violette
             looper10 = round(time.time() * 1000)
         g.move_all_enemies()
         if draw and g.coilyid!=-1 and g.enemies[g.coilyid][0]==6:
             liste_ennemies[g.coilyid]=(pygame.image.load("frame/coily.png").convert_alpha())
-        for i in range(g.enemies):
+        for i in range(len(g.enemies)):
             current_ennemy=g.enemies[i]
             if not test_on_board(current_ennemy):
                 g.enemies[i]=g.enemies[-1]
@@ -132,6 +134,7 @@ def play(draw=True, player=None, on_start=None, on_step=None):
         if(g.player[2]>0):
             #print(max(0, g.player[2]-g.delta()))
             g.player[2] = max(0, g.player[2]-g.delta())
+        SpawnLoop=SpawnLoop+g.delta()
     pygame.quit()
     return g.score
 
