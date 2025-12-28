@@ -141,14 +141,7 @@ class Game:
         for i in range(len(self.enemies)):
             current_ennemy=self.enemies[i]
             if current_ennemy[2]==0:
-                if not test_on_board(current_ennemy):
-                    self.enemies[i]=self.enemies[-1]
-                    if(self.coilyid == (len(self.enemies)-1)):
-                        self.coilyid = i
-                    elif(self.coilyid == i):
-                        self.coilyid = -1
-                    self.enemies.pop()
-                else:
+                if test_on_board(current_ennemy):
                     if current_ennemy[3]==0:
                         current_ennemy=fall(current_ennemy)
                     elif current_ennemy[3]==1:

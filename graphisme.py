@@ -41,6 +41,7 @@ def play(draw=True, player=None, on_start=None, on_step=None):
             liste_discs.append(pygame.image.load("frame/disk.png").convert_alpha())
             fenetre.blit(liste_discs[i], (300+100*discs[i][1]-50*discs[i][0], 150+75*discs[i][0]))
 
+        liste_ennemies = []
         fenetre.blit(fond, (0,0))
     continuer = True
     while continuer :
@@ -95,12 +96,39 @@ def play(draw=True, player=None, on_start=None, on_step=None):
                         liste_res[i].append(liste_blue[i][j])
                         fenetre.blit(liste_res[i][j], (300+j*100-50*i,150+75*i))
                 qbert_rect.topleft = qbert_beg
+
+        #ennemies
+        looper10=10#valeur looper10 à définir
+        if(round(time.time() * 1000)-looper10 > 80000/(g.level+10)):
+            g.summon_ennemy()
+            if draw:
+                if (g.enemies[-1][3]==0):
+                    liste_ennemies.append(pygame.image.load("frame/red_ball.png").convert_alpha())
+                if (g.enemies[-1][3]==1):
+                    liste_ennemies.append(pygame.image.load("frame/red_ball.png").convert_alpha())#passer à une balle violette
+            looper10 = round(time.time() * 1000)
+        g.move_all_enemies()
+        if draw and g.coilyid!=-1 and g.enemies[g.coilyid][0]==6:
+            liste_ennemies[g.coilyid]=(pygame.image.load("frame/coily.png").convert_alpha())
+        for i in range(g.enemies):
+            current_ennemy=g.enemies[i]
+            if not test_on_board(current_ennemy):
+                g.enemies[i]=g.enemies[-1]
+                if draw:
+                    liste_ennemies[i]=liste_ennemies[-1]
+                if(g.coilyid == (len(g.enemies)-1)):
+                    g.coilyid = i
+                elif(g.coilyid == i):
+                    g.coilyid = -1
+                g.enemies.pop()
+                if draw:
+                    liste_ennemies.pop()
+        if draw:
+            for i in range(len(g.enemies)):
+                fenetre.blit(liste_ennemies[i], (300+100*g.enemies[i][1]-50*g.enemies[i][0], 150+75*g.enemies[i][0]))
+
         if draw:
             pygame.display.update()
-        #if(round(time.time() * 1000)-looper10 > 80000/(game.level+10)):
-        #    g.summon_ennemy()
-        #    looper10 = round(time.time() * 1000)
-
         if(g.player[2]>0):
             #print(max(0, g.player[2]-g.delta()))
             g.player[2] = max(0, g.player[2]-g.delta())
