@@ -3,7 +3,7 @@ from pygame.locals import *
 from Core import *
 
 MAX_SCORE= 7000
-MAX_IA_TURN = 5000
+MAX_IA_TURN = 10000
 GLOBALDELAY = 100
 SPAWNDELAY = 40
 
@@ -65,6 +65,7 @@ def play(draw=True, player=None, on_start=None, on_step=None):
         if g.checkdeath():
             g.deathreset()
             if draw:
+                liste_ennemies=[]
                 qbert_rect.topleft = qbert_beg
         elif g.check_disc() != -1:#TODO actualiser par rapport mvt réel disques (disque temp allégés)
             g.activate_disc(g.check_disc())
@@ -112,7 +113,8 @@ def play(draw=True, player=None, on_start=None, on_step=None):
         g.move_all_enemies()
         if draw and g.coilyid!=-1 and g.enemies[g.coilyid][0]==6:
             liste_ennemies[g.coilyid]=(pygame.image.load("frame/coily.png").convert_alpha())
-        for i in range(len(g.enemies)):
+        i=0
+        while i<(len(g.enemies)):
             current_ennemy=g.enemies[i]
             if not test_on_board(current_ennemy):
                 g.enemies[i]=g.enemies[-1]
@@ -125,6 +127,7 @@ def play(draw=True, player=None, on_start=None, on_step=None):
                 g.enemies.pop()
                 if draw:
                     liste_ennemies.pop()
+            i+=1
         if draw:
             for i in range(len(g.enemies)):
                 fenetre.blit(liste_ennemies[i], (300+100*g.enemies[i][1]-50*g.enemies[i][0], 150+75*g.enemies[i][0]))

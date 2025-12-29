@@ -13,7 +13,7 @@ import util as utl
 
 SEED = 142
 N_SOLUTIONS = 200 # Population size
-N_GENERATIONS = 10  # Number of generations
+N_GENERATIONS = 50  # Number of generations
 N_SIM = 1  # Number of simulations
 N_PARENTS_MATING = 10  # Number of solutions to be selected as parents
 PRINT_EVERY = 1
