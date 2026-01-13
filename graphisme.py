@@ -1,6 +1,7 @@
 import pygame
 from pygame.locals import *
 from Core import *
+import time
 
 MAX_SCORE= 7000
 MAX_IA_TURN = 10000

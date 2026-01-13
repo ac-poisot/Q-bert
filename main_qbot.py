@@ -13,7 +13,7 @@ import util as utl
 
 SEED = 142
 N_SOLUTIONS = 200 # Population size
-N_GENERATIONS = 50  # Number of generations
+N_GENERATIONS = 10  # Number of generations
 N_SIM = 1  # Number of simulations
 N_PARENTS_MATING = 10  # Number of solutions to be selected as parents
 PRINT_EVERY = 1
@@ -47,10 +47,10 @@ def neural_choice(model, game):
     b2 = None
     for enemie in game.enemies:
         # en fait il faut juste mettre les balles les plus proches juste au dessus de Q*bert
-        if (enemie[1] < py) and ((b1 is None) or (enemie[1] > b1[1])):
+        if (enemie[1] < py) and ((b1 is None) or (enemie[1] > b1[1])) and (enemie[3]==0):
             b2 = b1
             b1 = enemie
-        elif (enemie[1] < py) and ((b2 is None) or (enemie[1]<b1[1] and enemie[1]>b2[1])):
+        elif (enemie[1] < py) and ((b2 is None) or (enemie[1]<b1[1] and enemie[1]>b2[1])) and (enemie[3]==0):
             b2 = enemie
     if b1!=None:
         x.append(b1[0])
@@ -64,9 +64,19 @@ def neural_choice(model, game):
     else:
         x.append(-1)
         x.append(-1)
-    for i in range(5*2):
-        x.append(-1) # les ennemis qu'on a pas encore
-        # sauf qu'ils sont pas encore crees mais voila quoi
+    coily=None
+    for enemie in game.enemies:
+        # en fait il faut juste mettre les balles les plus proches juste au dessus de Q*bert
+        if (enemie[3]==2) or (enemie[3]==3):
+            coily=enemie
+    if coily!=None:
+        x.append(coily[0])
+        x.append(coily[1])
+        x.append(coily[3])
+    else:
+        x.append(-1)
+        x.append(-1)
+        x.append(-1)
     input_tnsr=torch.tensor(x,dtype=torch.float32)
     with torch.no_grad():
         z = model(input_tnsr)
@@ -103,7 +113,7 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
     torchu.set_seed(seed)
 
     # Create the PyTorch model.
-    n_inputs = 49
+    n_inputs = 42
     n_hidden = 100
     n_outputs = 5
     args = [n_inputs, n_hidden, n_outputs]

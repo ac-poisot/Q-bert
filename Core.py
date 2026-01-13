@@ -218,14 +218,15 @@ class Game:
     
     def applyInput(self, inputs):
         chosenInput = simple_argmax(inputs)
-        if(chosenInput == 0):
-            move_up_right(self.player)
-        elif(chosenInput == 1):
-            move_up_left(self.player)
-        elif(chosenInput == 2):
-            move_down_left(self.player)
-        elif(chosenInput == 3):
-            move_down_right(self.player)
+        if self.player[2]==0:
+            if(chosenInput == 0):
+                move_up_right(self.player)
+            elif(chosenInput == 1):
+                move_up_left(self.player)
+            elif(chosenInput == 2):
+                move_down_left(self.player)
+            elif(chosenInput == 3):
+                move_down_right(self.player)
 
     def applyInputGVer(self, inputs, qbert_rect):
         chosenInput = simple_argmax(inputs)
