@@ -30,7 +30,7 @@ class Game:
         self.lives = 3
 
     def deathreset(self):
-        self.player=[0,0,0]
+        self.player=[0,0,GLOBALDELAY]
         self.enemies=[]
         self.coilyid=-1
         self.lives = self.lives-1
@@ -134,7 +134,7 @@ class Game:
             coily=move_down_left(coily)
         else:
             coily=move_up_right(coily)
-        coily[2]+=25
+        #coily[2]+=25
         return coily
     
     def move_all_enemies(self):

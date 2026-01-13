@@ -6,7 +6,7 @@ import time
 MAX_SCORE= 7000
 MAX_IA_TURN = 10000
 GLOBALDELAY = 100
-SPAWNDELAY = 40
+SPAWNDELAY = 20
 
 def play(draw=True, player=None, on_start=None, on_step=None):
     pygame.init()
@@ -48,7 +48,7 @@ def play(draw=True, player=None, on_start=None, on_step=None):
     continuer = True
     SpawnLoop=0
     while continuer :
-        #print("loop")
+        #print("loop: %d",ia_clock)
         g.tickstart = round(time.time() * 1000)
         for event in pygame.event.get():
             if event.type == QUIT:
@@ -62,7 +62,6 @@ def play(draw=True, player=None, on_start=None, on_step=None):
             qbert_rect = g.applyInputGVer(inputs, qbert_rect)
         else:
             g.applyInput(inputs)
-        
         if g.checkdeath():
             g.deathreset()
             if draw:
@@ -107,9 +106,9 @@ def play(draw=True, player=None, on_start=None, on_step=None):
             g.summon_ennemy()
             if draw:
                 if (g.enemies[-1][3]==0):
-                    liste_ennemies.append(pygame.image.load("frame/disk.png").convert_alpha())
+                    liste_ennemies.append(pygame.image.load("frame/red_ball.png").convert_alpha())
                 if (g.enemies[-1][3]==1):
-                    liste_ennemies.append(pygame.image.load("frame/disk.png").convert_alpha())#passer à une balle violette
+                    liste_ennemies.append(pygame.image.load("frame/purple_ball.png").convert_alpha())#passer à une balle violette
             looper10 = round(time.time() * 1000)
         g.move_all_enemies()
         if draw and g.coilyid!=-1 and g.enemies[g.coilyid][0]==6:
@@ -131,7 +130,7 @@ def play(draw=True, player=None, on_start=None, on_step=None):
             i+=1
         if draw:
             for i in range(len(g.enemies)):
-                fenetre.blit(liste_ennemies[i], (300+100*g.enemies[i][1]-50*g.enemies[i][0], 150+75*g.enemies[i][0]))
+                fenetre.blit(liste_ennemies[i], (300+100*g.enemies[i][1]-50*g.enemies[i][0], 100+75*g.enemies[i][0]))
 
         if draw:
             pygame.display.update()
