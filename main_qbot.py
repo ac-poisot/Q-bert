@@ -19,6 +19,7 @@ N_GENERATIONS = 10  # Number of generations
 N_SIM = 1  # Number of simulations
 N_PARENTS_MATING = 5  # Number of solutions to be selected as parents
 PRINT_EVERY = 1
+NB_THREADS = 10
 
 SCOPE = 5
 
@@ -167,7 +168,7 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
                            fitness_func=fitness_func_wrapper,
                            on_generation=callback_generation_wrapper,
                            random_seed=seed,
-                           parallel_processing=["process", 6], 
+                           parallel_processing=["process", NB_THREADS], 
                            stop_criteria="reach_%d" % q.MAX_SCORE)
     ga_instance.model = model
     ga_instance.n_sim = n_sim
