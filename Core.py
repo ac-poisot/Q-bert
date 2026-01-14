@@ -1,7 +1,18 @@
+import pygame as pg
 from random import randint
 import time
 
 GLOBALDELAY = 500
+
+def simple_argmax(array):
+    res = array[0]
+    ires = 0
+    lenght = len(array)
+    for i in range(lenght):
+        if(array[i] > res):
+            res = array[i]
+            ires = i
+    return ires
 
 class Game:
     def __init__(self):
@@ -14,6 +25,27 @@ class Game:
         self.gamestart = round(time.time() * 1000)
         self.level = 1
         self.d = False
+        self.discs = [[3,-1,0],[3,4,0]]
+        self.score = 0
+        self.lives = 3
+
+    def deathreset(self):
+        self.player=[0,0,GLOBALDELAY]
+        self.enemies=[]
+        self.coilyid=-1
+        self.lives = self.lives-1
+
+    def resetlevel(self):
+        self.board=[[0],[0,0],[0,0,0],[0,0,0,0],[0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0,0]]
+        self.player=[0,0,0]
+        self.enemies=[]
+        self.coilyid=-1
+        self.fps=-1
+        self.tickstart = round(time.time() * 1000)
+        self.gamestart = round(time.time() * 1000)
+        self.level = self.level+1
+        self.d = False
+        self.discs = [[3,-1,0],[3,4,0]] #modifications à effectuer selon niveau
     
     def displaydebug(self):
         if(self.d):
@@ -46,7 +78,8 @@ class Game:
         #time.sleep(0.00001)
 
     def paintplayerpos(self):
-        self.board[self.player[0]][self.player[1]] = min(self.level, self.board[self.player[0]][self.player[1]]+1)
+        self.board[self.player[0]][self.player[1]] = min(1, self.board[self.player[0]][self.player[1]]+1)
+        self.score+=25
 
     def checkvictory(self):
         for i in range(len(self.board)):
@@ -57,7 +90,11 @@ class Game:
 
     def checkdeath(self):
         if not test_on_board(self.player):
-            return True
+            on_disk = False
+            for disc in self.discs :
+                if disc[0]!=self.player[0] and disc[1]!=self.player[1]:
+                    on_disk = True
+            return on_disk
         #print(self.enemies)
         for i in range(len(self.enemies)):
             if(self.player[0] == self.enemies[i][0]):
@@ -97,21 +134,14 @@ class Game:
             coily=move_down_left(coily)
         else:
             coily=move_up_right(coily)
-        coily[2]+=5
+        #coily[2]+=25
         return coily
     
     def move_all_enemies(self):
         for i in range(len(self.enemies)):
             current_ennemy=self.enemies[i]
             if current_ennemy[2]==0:
-                if not test_on_board(current_ennemy):
-                    self.enemies[i]=self.enemies[-1]
-                    if(self.coilyid == (len(self.enemies)-1)):
-                        self.coilyid = i
-                    elif(self.coilyid == i):
-                        self.coilyid = -1
-                    self.enemies.pop()
-                else:
+                if test_on_board(current_ennemy):
                     if current_ennemy[3]==0:
                         current_ennemy=fall(current_ennemy)
                     elif current_ennemy[3]==1:
@@ -120,7 +150,7 @@ class Game:
                         current_ennemy=self.coily_move()
                     self.enemies[i]=current_ennemy
             else:
-                self.enemies[i][2]+=-1
+                self.enemies[i][2]=max(0,self.enemies[i][2]-self.delta())
 
     def summon_ennemy(self):
         test_coily=False
@@ -134,6 +164,90 @@ class Game:
             self.summon_red()
         else:
             self.summon_coily()
+
+    def check_disc(self):
+        for i in range(len(self.discs)):
+            if self.player[0]==self.discs[i][0] and self.player[1]==self.discs[i][1]:
+                return i
+        return -1
+    
+    def activate_disc(self,i):
+        #if self.discs[i][2]==0:
+        #    if self.discs[i][1]==-1:
+        #        self.player=move_up_left(self.player)
+        #        self.discs[i]=move_up_left(self.discs[i])
+        #    elif self.discs[i][1]==(self.discs[i][0]+1):
+        #        self.player=move_up_right(self.player)
+        #        self.discs[i]=move_up_right(self.discs[i])
+        #    elif self.discs[i][0]==-2 and self.discs[i][1]!=-1:
+        #        self.discs[i][1]=-1
+        #        self.player[1]=-1
+        #        self.discs[i][2]=GLOBALDELAY
+        #        self.player[2]=GLOBALDELAY
+        #    elif self.discs[i][0]==-2:
+        #        self.discs[i][1]=-666
+        #        self.player[1]=0
+        #        self.player[0]=0
+        #        self.discs[i][2]=GLOBALDELAY
+        #        self.player[2]=GLOBALDELAY
+        #    elif self.discs[i][1]==-2:
+        #        self.player=move_up_right(self.player)
+        #        self.discs[i]=move_up_right(self.discs[i])
+        #    elif self.discs[i][1]==(self.discs[i][0]+2):
+        #        self.player=move_up_left(self.player)
+        #        self.discs[i]=move_up_left(self.discs[i])
+        self.player=[0,0,GLOBALDELAY]
+        self.discs[i][1]=-666
+    
+    def getPlayerInput(self):
+        pg.event.get()
+        inputs = [0,0,0,0,1]
+        if((pg.key.get_pressed()[pg.K_z] or pg.key.get_pressed()[pg.K_UP]) and (self.player[2] == 0)):
+            #print("qbert_change2")
+            inputs = [1,0,0,0,0]
+        elif((pg.key.get_pressed()[pg.K_q] or pg.key.get_pressed()[pg.K_LEFT]) and (self.player[2] == 0)):
+            #print("qbert_change2")
+            inputs = [0,1,0,0,0]
+        elif((pg.key.get_pressed()[pg.K_s] or pg.key.get_pressed()[pg.K_DOWN]) and (self.player[2] == 0)):
+            #print("qbert_change2")
+            inputs = [0,0,1,0,0]
+        elif((pg.key.get_pressed()[pg.K_d] or pg.key.get_pressed()[pg.K_RIGHT]) and (self.player[2] == 0)):
+            #print("qbert_change2")
+            inputs = [0,0,0,1,0]
+        return inputs
+    
+    def applyInput(self, inputs):
+        chosenInput = simple_argmax(inputs)
+        if self.player[2]==0:
+            if(chosenInput == 0):
+                move_up_right(self.player)
+            elif(chosenInput == 1):
+                move_up_left(self.player)
+            elif(chosenInput == 2):
+                move_down_left(self.player)
+            elif(chosenInput == 3):
+                move_down_right(self.player)
+
+    def applyInputGVer(self, inputs, qbert_rect):
+        chosenInput = simple_argmax(inputs)
+        #print(inputs)
+        if(chosenInput == 0):
+            #print("qbert_change")
+            move_up_right(self.player)
+            qbert_rect = qbert_rect.move(50,-75)
+        elif(chosenInput == 1):
+            #print("qbert_change")
+            move_up_left(self.player)
+            qbert_rect = qbert_rect.move(-50,-75)
+        elif(chosenInput == 2):
+            #print("qbert_change")
+            move_down_left(self.player)
+            qbert_rect = qbert_rect.move(-50,75)
+        elif(chosenInput == 3):
+            #print("qbert_change")
+            move_down_right(self.player)
+            qbert_rect = qbert_rect.move(50,75)
+        return qbert_rect
 
 #class Entity:
 #    def __init__(self):
