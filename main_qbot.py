@@ -27,7 +27,8 @@ TICK_DURATION = 50  # In milliseconds
 MAX_TICK = int(1000 * MAX_DURATION / TICK_DURATION)
 
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-print("Using device:", device)
+#device = torch.device("cpu")
+#print("Using device:", device)
 
 def create_model(n_inputs, n_hidden, n_outputs):
     model = torch.nn.Sequential(torch.nn.Linear(n_inputs, n_hidden),
@@ -107,6 +108,26 @@ def fitness_func_b(solution, model, n_sim):
     solution_fitness = total_score / n_sim
     return solution_fitness
 
+def fitness_func_wrapper(ga_instance, solution, sol_idx):
+    """
+    Top-level wrapper for fitness calculation. 
+    Accesses variables attached to the ga_instance.
+    """
+    # We retrieve the model and n_sim we attached earlier
+    return fitness_func_b(solution, ga_instance.model, ga_instance.n_sim)
+
+def callback_generation_wrapper(ga_instance):
+    """
+    Top-level wrapper for generation callbacks.
+    """
+    # Use variables attached to ga_instance or global constants
+    utl.callback_generation_b(
+        ga_instance, 
+        ga_instance.num_generations, # Built-in PyGAD attribute
+        ga_instance.start_time,      # Custom attribute we will add
+        PRINT_EVERY
+    )
+
 ################################################################
 ###                                                          ###
 ### SECTION SPECIFIQUE POUR Q*BERT                           ###
@@ -122,7 +143,7 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
     n_outputs = 5
     args = [n_inputs, n_hidden, n_outputs]
     if(existing_model_path == None):
-        model = create_model(*args)
+        model = create_model(*args).to(device)
     else:
         model = torchu.load_model(existing_model_path, create_func=create_model, device=device)
 
@@ -138,22 +159,19 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
         torch_ga = torchga.TorchGA(model=model, num_solutions=n_solutions)
         initial_population = torch_ga.population_weights
 
-    def fitness_func(ga_instance, solution, sol_idx):
-        return fitness_func_b(solution, model, n_sim)
-
-    def callback_generation(ga_instance):
-        utl.callback_generation_b(ga_instance, n_generations, t0, PRINT_EVERY)
-
     # Create an instance of the pygad.GA class
     # Check the documentation for more information: https://pygad.readthedocs.io/en/latest/pygad.html#pygad-ga-class
     ga_instance = pygad.GA(num_generations=n_generations,
                            num_parents_mating=n_parents_mating,
                            initial_population=initial_population,
-                           fitness_func=fitness_func,
-                           on_generation=callback_generation,
+                           fitness_func=fitness_func_wrapper,
+                           on_generation=callback_generation_wrapper,
                            random_seed=seed,
                            parallel_processing=["process", 6], 
                            stop_criteria="reach_%d" % q.MAX_SCORE)
+    ga_instance.model = model
+    ga_instance.n_sim = n_sim
+    ga_instance.start_time = time.time()
 
     print("Begin learning...")
     t0 = time.time()

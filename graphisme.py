@@ -2,6 +2,9 @@ import pygame
 from pygame.locals import *
 from Core import *
 import time
+import os
+
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 
 MAX_SCORE= 7000
 MAX_IA_TURN = 10000
