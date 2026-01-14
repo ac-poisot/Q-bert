@@ -12,6 +12,9 @@ GLOBALDELAY = 100
 SPAWNDELAY = 20
 
 def play(draw=True, player=None, on_start=None, on_step=None, training = False, balls=True, coily=True):
+    if not draw or training:
+        os.environ['SDL_VIDEODRIVER'] = 'dummy'
+        os.environ['SDL_AUDIODRIVER'] = 'dummy'
     pygame.init()
     ia_clock=MAX_IA_TURN
     #pygame.key.set_repeat(400, 30) # delai avant cte deplacement et temps entre deplacement #pourra servir pour le deplacement des ennemis
