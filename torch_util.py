@@ -24,10 +24,12 @@ def save_model(state_dict, args, fitness, generation, prefix=""):
     print("Model saved")
 
 
-def load_model(model_file_path, create_func):
-    checkpoint = torch.load(model_file_path,weights_only=False)
+def load_model(model_file_path, create_func, device=None):
+    if device is None:
+        device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    checkpoint = torch.load(model_file_path, map_location=device, weights_only=False)
     state_dict = checkpoint["state_dict"]
     args = checkpoint["args"]
-    model = create_func(*args)
+    model = create_func(*args).to(device)
     model.load_state_dict(state_dict)
     return model

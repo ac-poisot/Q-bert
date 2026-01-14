@@ -8,7 +8,7 @@ MAX_IA_TURN = 10000
 GLOBALDELAY = 100
 SPAWNDELAY = 20
 
-def play(draw=True, player=None, on_start=None, on_step=None):
+def play(draw=True, player=None, on_start=None, on_step=None, training = False, balls=True, coily=True):
     pygame.init()
     ia_clock=MAX_IA_TURN
     #pygame.key.set_repeat(400, 30) # delai avant cte deplacement et temps entre deplacement #pourra servir pour le deplacement des ennemis
@@ -50,6 +50,7 @@ def play(draw=True, player=None, on_start=None, on_step=None):
     while continuer :
         #print("loop: %d",ia_clock)
         g.tickstart = round(time.time() * 1000)
+        #print(g.player[2])
         for event in pygame.event.get():
             if event.type == QUIT:
                 continuer = False
@@ -59,9 +60,21 @@ def play(draw=True, player=None, on_start=None, on_step=None):
             inputs = player(g)
             ia_clock-=1
         if(draw):
+            #old_x = g.player[0]
+            #old_y = g.player[1]
             qbert_rect = g.applyInputGVer(inputs, qbert_rect)
+            #if((g.player[0] != old_x) or (g.player[1] != old_y)):
+            #    print("moved")
+            #else:
+            #    print("did not move")
         else:
+            #old_x = g.player[0]
+            #old_y = g.player[1]
             g.applyInput(inputs)
+            #if((g.player[0] != old_x) or (g.player[1] != old_y)):
+            #    print("moved")
+            #else:
+            #    print("did not move")
         if g.checkdeath():
             g.deathreset()
             if draw:
@@ -103,15 +116,18 @@ def play(draw=True, player=None, on_start=None, on_step=None):
         #ennemies
         if(SpawnLoop > GLOBALDELAY*SPAWNDELAY):
             SpawnLoop=0
-            g.summon_ennemy()
-            if draw:
+            if(coily == True):
+                g.summon_ennemy()
+            elif(balls == True):
+                g.summon_red()
+            if (draw and (coily or balls)):
                 if (g.enemies[-1][3]==0):
                     liste_ennemies.append(pygame.image.load("frame/red_ball.png").convert_alpha())
                 if (g.enemies[-1][3]==1):
                     liste_ennemies.append(pygame.image.load("frame/purple_ball.png").convert_alpha())#passer à une balle violette
-            looper10 = round(time.time() * 1000)
+            #looper10 = round(time.time() * 1000)
         g.move_all_enemies()
-        if draw and g.coilyid!=-1 and g.enemies[g.coilyid][0]==6:
+        if draw and g.coilyid!=-1 and g.enemies[g.coilyid][0]==6 and (coily):
             liste_ennemies[g.coilyid]=(pygame.image.load("frame/coily.png").convert_alpha())
         i=0
         while i<(len(g.enemies)):
@@ -134,10 +150,16 @@ def play(draw=True, player=None, on_start=None, on_step=None):
 
         if draw:
             pygame.display.update()
+        #print("delta:",g.delta())
         if(g.player[2]>0):
-            #print(max(0, g.player[2]-g.delta()))
-            g.player[2] = max(0, g.player[2]-g.delta())
-        SpawnLoop=SpawnLoop+g.delta()
+            if(not training):
+                g.player[2] = max(0, g.player[2]-g.delta())
+            else:
+                g.player[2] = max(0, g.player[2]-6)
+        if(not training):
+            SpawnLoop=SpawnLoop+g.delta()
+        else:
+            SpawnLoop=SpawnLoop+6
     pygame.quit()
     return g.score
 
