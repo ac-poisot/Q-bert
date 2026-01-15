@@ -8,21 +8,17 @@ os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 
 MAX_SCORE= 7000
 MAX_IA_TURN = 10000
-SPAWNDELAY = 20
+SPAWNDELAY = 8
 
-def play(draw=True, player=None, on_start=None, on_step=None, training = False, balls=True, coily=True):
+def play(draw=True, player=None, on_start=None, on_step=None, balls=True, coily=True):
     #if not draw or training:
     #    os.environ['SDL_VIDEODRIVER'] = 'dummy'
     #    os.environ['SDL_AUDIODRIVER'] = 'dummy'
     #pygame.init()
-    global SPAWNDELAY
-    if(not training):
-        pygame.init()
-    else:
-        SPAWNDELAY=0.2
+    pygame.init()
     ia_clock=MAX_IA_TURN
     #pygame.key.set_repeat(400, 30) # delai avant cte deplacement et temps entre deplacement #pourra servir pour le deplacement des ennemis
-    g=Game(True)
+    g=Game()
     if draw:
         fenetre = pygame.display.set_mode((700, 700))
         fond = pygame.image.load("frame/background.png")
@@ -63,10 +59,6 @@ def play(draw=True, player=None, on_start=None, on_step=None, training = False, 
         #print("loop: %d",ia_clock)
         g.tickstart = round(time.time() * 1000)
         #print(g.player[2])
-        if(not training):
-            for event in pygame.event.get():
-                if event.type == QUIT:
-                    continuer = False
         if player==None:
             inputs = g.getPlayerInput()
         else:
@@ -145,8 +137,8 @@ def play(draw=True, player=None, on_start=None, on_step=None, training = False, 
                 if (g.enemies[-1][3]==1):
                     liste_ennemies.append(pygame.image.load("frame/purple_ball.png").convert_alpha())#passer à une balle violette
             #looper10 = round(time.time() * 1000)
-        g.move_all_enemies(training=training)
-        if draw and g.coilyid!=-1 and g.enemies[g.coilyid][0]==6 and (coily):
+        g.move_all_enemies()
+        if draw and g.coilyid!=-1 and g.coilyid<len(g.enemies) and g.enemies[g.coilyid][0]==6 and (coily):
             liste_ennemies[g.coilyid]=(pygame.image.load("frame/coily.png").convert_alpha())
         i=0
         while i<(len(g.enemies)):
@@ -171,14 +163,8 @@ def play(draw=True, player=None, on_start=None, on_step=None, training = False, 
             pygame.display.update()
         #print("delta:",g.delta())
         if(g.player[2]>0):
-            if(not training):
-                g.player[2] = max(0, g.player[2]-g.delta())
-            else:
-                g.player[2] = max(0, g.player[2]-1)
-        if(not training):
-            SpawnLoop=SpawnLoop+g.delta()
-        else:
-            SpawnLoop=SpawnLoop+1
+            g.player[2] = max(0, g.player[2]-1)
+        SpawnLoop=SpawnLoop+1
     pygame.quit()
     end = round(time.time() * 1000)
     #print("single game duration:", end-begin)

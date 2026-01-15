@@ -2,7 +2,8 @@ import pygame as pg
 from random import randint
 import time
 
-GLOBALDELAY = 500
+GLOBALDELAY = 20
+COILYDELAYSUP=2
 
 def simple_argmax(array):
     res = array[0]
@@ -15,7 +16,7 @@ def simple_argmax(array):
     return ires
 
 class Game:
-    def __init__(self, training=False):
+    def __init__(self):
         self.board=[[0],[0,0],[0,0,0],[0,0,0,0],[0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0,0]]
         self.player=[0,0,0]
         self.enemies=[]
@@ -28,11 +29,6 @@ class Game:
         self.discs = [[3,-1,0],[3,4,0]]
         self.score = 0
         self.lives = 3
-        global GLOBALDELAY 
-        if(training):
-            GLOBALDELAY = 5
-        else:
-            GLOBALDELAY = 500
 
     def deathreset(self):
         self.player=[0,0,GLOBALDELAY]
@@ -134,15 +130,22 @@ class Game:
     def coily_move(self):
         assert(self.coilyid != -1)
         coily = self.enemies[self.coilyid]
-        if coily[1]<self.player[1]:
-            coily=move_up_right(coily)
-        elif coily[1]>self.player[1]:
-            coily=move_up_left(coily)
+        if coily[0]>self.player[0]:
+            if coily[1]>self.player[1]:
+                coily=move_up_left(coily)
+            else:
+                coily=move_up_right(coily)
         elif coily[0]<self.player[0]:
-            coily=move_down_left(coily)
+            if coily[1]<self.player[1]:
+                coily=move_down_right(coily)
+            else:
+                coily=move_down_left(coily)
         else:
-            coily=move_up_right(coily)
-        #coily[2]+=25
+            if coily[1]<self.player[1]:
+                coily=move_up_right(coily)
+            else:
+                coily=move_up_left(coily)
+        coily[2]+=COILYDELAYSUP
         return coily
     
     def move_all_enemies(self, training = False):
@@ -165,11 +168,11 @@ class Game:
                         current_ennemy=self.coily_move()
                     self.enemies[i]=current_ennemy
             else:
-                if(not training):
-                    self.enemies[i][2]=max(0,self.enemies[i][2]-self.delta())
-                else:
+                #if(not training):
+                #    self.enemies[i][2]=max(0,self.enemies[i][2]-self.delta())
+                #else:
                     #delta en moyenne égal à 6
-                    self.enemies[i][2]=max(0,self.enemies[i][2]-1)
+                self.enemies[i][2]=max(0,self.enemies[i][2]-1)
 
     def summon_ennemy(self):
         test_coily=False
