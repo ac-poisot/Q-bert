@@ -9,6 +9,13 @@ import torch.nn.functional as F
 import graphisme as q
 import torch_util as torchu
 import util as utl
+import random
+import numpy as np
+import torch.multiprocessing as mp
+try:
+     mp.set_start_method('spawn', force=True)
+except RuntimeError:
+    pass
 
 
 SEED = 142
@@ -17,6 +24,7 @@ N_GENERATIONS = 5  # Number of generations
 N_SIM = 1  # Number of simulations
 N_PARENTS_MATING = 5  # Number of solutions to be selected as parents
 PRINT_EVERY = 1
+NB_THREADS = 10
 
 SCOPE = 5
 
@@ -24,6 +32,9 @@ MAX_DURATION = 60  # In seconds
 TICK_DURATION = 50  # In milliseconds
 MAX_TICK = int(1000 * MAX_DURATION / TICK_DURATION)
 
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+#device = torch.device("cpu")
+#print("Using device:", device)
 
 def create_model(n_inputs, n_hidden, n_outputs):
     model = torch.nn.Sequential(torch.nn.Linear(n_inputs, n_hidden),
@@ -77,7 +88,7 @@ def neural_choice(model, game):
         x.append(-1)
         x.append(-1)
         x.append(-1)
-    input_tnsr=torch.tensor(x,dtype=torch.float32)
+    input_tnsr=torch.tensor(x,dtype=torch.float32, device=device)
     with torch.no_grad():
         z = model(input_tnsr)
     #m=0
@@ -97,11 +108,31 @@ def fitness_func_b(solution, model, n_sim):
     total_score = 0
     # Simulate games
     for _ in range(n_sim):
-        score= q.play(draw=False, player=lambda state: neural_choice(model,state))
+        score= q.play(draw=False, training=True, player=lambda state: neural_choice(model,state))
         total_score += score
 
     solution_fitness = total_score / n_sim
     return solution_fitness
+
+def fitness_func_wrapper(ga_instance, solution, sol_idx):
+    """
+    Top-level wrapper for fitness calculation. 
+    Accesses variables attached to the ga_instance.
+    """
+    # We retrieve the model and n_sim we attached earlier
+    return fitness_func_b(solution, ga_instance.model, ga_instance.n_sim)
+
+def callback_generation_wrapper(ga_instance):
+    """
+    Top-level wrapper for generation callbacks.
+    """
+    # Use variables attached to ga_instance or global constants
+    utl.callback_generation_b(
+        ga_instance, 
+        ga_instance.num_generations, # Built-in PyGAD attribute
+        ga_instance.start_time,      # Custom attribute we will add
+        PRINT_EVERY
+    )
 
 ################################################################
 ###                                                          ###
@@ -109,7 +140,7 @@ def fitness_func_b(solution, model, n_sim):
 ###                                                          ###
 ################################################################
 
-def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_parents_mating=N_PARENTS_MATING, seed=SEED, save=True):
+def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_parents_mating=N_PARENTS_MATING, seed=SEED, save=True, existing_model_path=None):
     torchu.set_seed(seed)
 
     # Create the PyTorch model.
@@ -117,29 +148,36 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
     n_hidden = 100
     n_outputs = 5
     args = [n_inputs, n_hidden, n_outputs]
-    model = create_model(*args)
+    if(existing_model_path == None):
+        model = create_model(*args).to(device)
+    else:
+        model = torchu.load_model(existing_model_path, create_func=create_model, device=device)
 
-    # Create an instance of the pygad.torchga.TorchGA class to build the initial population.
-    torch_ga = torchga.TorchGA(model=model,
-                               num_solutions=n_solutions)
-
-    initial_population = torch_ga.population_weights # Initial population of network weights = Initial weights of the PyTorch models
-
-    def fitness_func(ga_instance, solution, sol_idx):
-        return fitness_func_b(solution, model, n_sim)
-
-    def callback_generation(ga_instance):
-        utl.callback_generation_b(ga_instance, n_generations, t0, PRINT_EVERY)
+    if existing_model_path:
+        # Instead of random, start with the loaded weights + small noise
+        base_weights = torchga.model_weights_as_vector(model=model)
+        initial_population = []
+        for _ in range(n_solutions):
+            # Add 10% Gaussian noise to create a population around the pre-trained model
+            noise = np.random.normal(0, 0.1, size=base_weights.shape)
+            initial_population.append(base_weights + noise)
+    else:
+        torch_ga = torchga.TorchGA(model=model, num_solutions=n_solutions)
+        initial_population = torch_ga.population_weights
 
     # Create an instance of the pygad.GA class
     # Check the documentation for more information: https://pygad.readthedocs.io/en/latest/pygad.html#pygad-ga-class
     ga_instance = pygad.GA(num_generations=n_generations,
                            num_parents_mating=n_parents_mating,
                            initial_population=initial_population,
-                           fitness_func=fitness_func,
-                           on_generation=callback_generation,
+                           fitness_func=fitness_func_wrapper,
+                           on_generation=callback_generation_wrapper,
                            random_seed=seed,
+                           parallel_processing=["process", NB_THREADS], 
                            stop_criteria="reach_%d" % q.MAX_SCORE)
+    ga_instance.model = model
+    ga_instance.n_sim = n_sim
+    ga_instance.start_time = time.time()
 
     print("Begin learning...")
     t0 = time.time()

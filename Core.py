@@ -140,7 +140,7 @@ class Game:
         #coily[2]+=25
         return coily
     
-    def move_all_enemies(self):
+    def move_all_enemies(self, training = False):
         for i in range(len(self.enemies)):
             current_ennemy=self.enemies[i]
             if current_ennemy[2]==0:
@@ -160,7 +160,11 @@ class Game:
                         current_ennemy=self.coily_move()
                     self.enemies[i]=current_ennemy
             else:
-                self.enemies[i][2]+=-1
+                if(not training):
+                    self.enemies[i][2]=max(0,self.enemies[i][2]-self.delta())
+                else:
+                    #delta en moyenne égal à 6
+                    self.enemies[i][2]=max(0,self.enemies[i][2]-6)
 
     def summon_ennemy(self):
         test_coily=False
@@ -241,22 +245,23 @@ class Game:
     def applyInputGVer(self, inputs, qbert_rect):
         chosenInput = simple_argmax(inputs)
         #print(inputs)
-        if(chosenInput == 0):
-            #print("qbert_change")
-            move_up_right(self.player)
-            qbert_rect = qbert_rect.move(50,-75)
-        elif(chosenInput == 1):
-            #print("qbert_change")
-            move_up_left(self.player)
-            qbert_rect = qbert_rect.move(-50,-75)
-        elif(chosenInput == 2):
-            #print("qbert_change")
-            move_down_left(self.player)
-            qbert_rect = qbert_rect.move(-50,75)
-        elif(chosenInput == 3):
-            #print("qbert_change")
-            move_down_right(self.player)
-            qbert_rect = qbert_rect.move(50,75)
+        if self.player[2]==0:
+            if(chosenInput == 0):
+                #print("qbert_change")
+                move_up_right(self.player)
+                qbert_rect = qbert_rect.move(50,-75)
+            elif(chosenInput == 1):
+                #print("qbert_change")
+                move_up_left(self.player)
+                qbert_rect = qbert_rect.move(-50,-75)
+            elif(chosenInput == 2):
+                #print("qbert_change")
+                move_down_left(self.player)
+                qbert_rect = qbert_rect.move(-50,75)
+            elif(chosenInput == 3):
+                #print("qbert_change")
+                move_down_right(self.player)
+                qbert_rect = qbert_rect.move(50,75)
         return qbert_rect
 
 #class Entity:
