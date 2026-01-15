@@ -15,7 +15,7 @@ def simple_argmax(array):
     return ires
 
 class Game:
-    def __init__(self):
+    def __init__(self, training=False):
         self.board=[[0],[0,0],[0,0,0],[0,0,0,0],[0,0,0,0,0],[0,0,0,0,0,0],[0,0,0,0,0,0,0]]
         self.player=[0,0,0]
         self.enemies=[]
@@ -28,6 +28,11 @@ class Game:
         self.discs = [[3,-1,0],[3,4,0]]
         self.score = 0
         self.lives = 3
+        global GLOBALDELAY 
+        if(training):
+            GLOBALDELAY = 5
+        else:
+            GLOBALDELAY = 500
 
     def deathreset(self):
         self.player=[0,0,GLOBALDELAY]
@@ -164,7 +169,7 @@ class Game:
                     self.enemies[i][2]=max(0,self.enemies[i][2]-self.delta())
                 else:
                     #delta en moyenne égal à 6
-                    self.enemies[i][2]=max(0,self.enemies[i][2]-6)
+                    self.enemies[i][2]=max(0,self.enemies[i][2]-1)
 
     def summon_ennemy(self):
         test_coily=False
@@ -232,6 +237,7 @@ class Game:
     
     def applyInput(self, inputs):
         chosenInput = simple_argmax(inputs)
+        #print(GLOBALDELAY)
         if self.player[2]==0:
             if(chosenInput == 0):
                 move_up_right(self.player)
@@ -243,6 +249,7 @@ class Game:
                 move_down_right(self.player)
 
     def applyInputGVer(self, inputs, qbert_rect):
+        #print(inputs)
         chosenInput = simple_argmax(inputs)
         #print(inputs)
         if self.player[2]==0:

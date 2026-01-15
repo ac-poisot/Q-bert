@@ -11,6 +11,9 @@ import torch_util as torchu
 import util as utl
 import random
 import numpy as np
+import pygame
+import os
+
 import torch.multiprocessing as mp
 try:
      mp.set_start_method('spawn', force=True)
@@ -24,7 +27,7 @@ N_GENERATIONS = 500  # Number of generations
 N_SIM = 1  # Number of simulations
 N_PARENTS_MATING = 5  # Number of solutions to be selected as parents
 PRINT_EVERY = 1
-NB_THREADS = 10
+NB_THREADS = 8
 
 SCOPE = 5
 
@@ -32,8 +35,8 @@ MAX_DURATION = 60  # In seconds
 TICK_DURATION = 50  # In milliseconds
 MAX_TICK = int(1000 * MAX_DURATION / TICK_DURATION)
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-#device = torch.device("cpu")
+#device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device("cpu")
 #print("Using device:", device)
 
 def create_model(n_inputs, n_hidden, n_outputs):
@@ -108,9 +111,9 @@ def fitness_func_b(solution, model, n_sim):
     total_score = 0
     # Simulate games
     for _ in range(n_sim):
-        score= q.play(draw=False, training=True, player=lambda state: neural_choice(model,state))
+        score= q.play(draw=False, training=False, player=lambda state: neural_choice(model,state))
         total_score += score
-
+    #realscore= q.play(draw=True, player=lambda state: neural_choice(model,state))
     solution_fitness = total_score / n_sim
     return solution_fitness
 
@@ -142,7 +145,9 @@ def callback_generation_wrapper(ga_instance):
 
 def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_parents_mating=N_PARENTS_MATING, seed=SEED, save=True, existing_model_path=None):
     torchu.set_seed(seed)
-
+    os.environ['SDL_VIDEODRIVER'] = 'dummy'
+    os.environ['SDL_AUDIODRIVER'] = 'dummy'
+    pygame.init()
     # Create the PyTorch model.
     n_inputs = 42
     n_hidden = 100
@@ -173,6 +178,7 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
                            fitness_func=fitness_func_wrapper,
                            on_generation=callback_generation_wrapper,
                            random_seed=seed,
+                           mutation_probability=0.01,
                            parallel_processing=["process", NB_THREADS], 
                            stop_criteria="reach_%d" % q.MAX_SCORE)
     ga_instance.model = model
@@ -203,9 +209,10 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
 
 def test(model=None, model_file_path=None, seed=SEED,Final_test=False):
     torchu.set_seed(seed)
-
+    pygame.init()
+    
     if model is None:
-        model = torchu.load_model(model_file_path, create_model)
+        model = torchu.load_model(model_file_path, create_model, device=device)
 
     model.eval()
     if Final_test:
