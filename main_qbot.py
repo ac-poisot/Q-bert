@@ -22,8 +22,8 @@ except RuntimeError:
 
 
 SEED = random.randint(1,9999999)
-N_SOLUTIONS = 20 # Population size
-N_GENERATIONS = 100  # Number of generations
+N_SOLUTIONS = 200 # Population size
+N_GENERATIONS = 10  # Number of generations
 N_SIM = 1  # Number of simulations
 N_PARENTS_MATING = 5  # Number of solutions to be selected as parents
 PRINT_EVERY = 1
@@ -110,7 +110,7 @@ def fitness_func_b(solution, model, n_sim):
     total_score = 0
     # Simulate games
     for _ in range(n_sim):
-        score= q.play(draw=False, training=True, player=lambda state: neural_choice(model,state))
+        score= q.play(draw=False, training=False, player=lambda state: neural_choice(model,state))
         total_score += score
     #realscore= q.play(draw=True, player=lambda state: neural_choice(model,state))
     solution_fitness = total_score / n_sim
@@ -215,7 +215,7 @@ def test(model=None, model_file_path=None, seed=SEED,Final_test=False):
 
     model.eval()
     if Final_test:
-        score= q.play(draw=True, training=True, player=lambda state: neural_choice(model,state))
+        score= q.play(draw=True, player=lambda state: neural_choice(model,state))
     else:
         score= q.play(draw=False, player=lambda state: neural_choice(model,state))
     print(score)
