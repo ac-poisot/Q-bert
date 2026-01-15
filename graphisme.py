@@ -8,7 +8,6 @@ os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = "hide"
 
 MAX_SCORE= 7000
 MAX_IA_TURN = 10000
-GLOBALDELAY = 100
 SPAWNDELAY = 20
 
 def play(draw=True, player=None, on_start=None, on_step=None, training = False, balls=True, coily=True):

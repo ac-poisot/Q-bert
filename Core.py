@@ -129,9 +129,9 @@ class Game:
     def coily_move(self):
         assert(self.coilyid != -1)
         coily = self.enemies[self.coilyid]
-        if lateral_value(coily)<lateral_value(self.player):
+        if coily[1]<self.player[1]:
             coily=move_up_right(coily)
-        elif lateral_value(coily)>lateral_value(self.player):
+        elif coily[1]>self.player[1]:
             coily=move_up_left(coily)
         elif coily[0]<self.player[0]:
             coily=move_down_left(coily)

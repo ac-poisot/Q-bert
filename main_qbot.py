@@ -19,8 +19,8 @@ except RuntimeError:
 
 
 SEED = 142
-N_SOLUTIONS = 10 # Population size
-N_GENERATIONS = 5  # Number of generations
+N_SOLUTIONS = 100 # Population size
+N_GENERATIONS = 500  # Number of generations
 N_SIM = 1  # Number of simulations
 N_PARENTS_MATING = 5  # Number of solutions to be selected as parents
 PRINT_EVERY = 1
