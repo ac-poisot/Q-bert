@@ -52,44 +52,45 @@ def create_model(n_inputs, n_hidden, n_outputs):
 
 def neural_choice(model, game):
     model.eval()
-    is_ready = 1.0 if game.player[2] == 0 else 0.0
-    #x=[game.player[0], game.player[1], is_ready, game.discs[0][0], game.discs[0][1],game.discs[1][0],game.discs[1][1]]
-    px, py = game.player[0], game.player[1]
-    x = [px / 6.0, py / 6.0, is_ready]
-    
-    # Normalize Disc positions
-    for disc in game.discs:
-        x.append(disc[0] / 6.0)
-        x.append(disc[1] / 6.0)
-
-    for row in game.board:
-        for tile in row:
-            x.append(float(tile))
-
+    x=[game.player[0], game.player[1], game.player[2], game.discs[0][0], game.discs[0][1],game.discs[1][0],game.discs[1][1]]
     for i in range(7):
         for j in range(len(game.board[i])):
             x.append(game.board[i][j])
-
-    red_balls = [e for e in game.enemies if e[3] == 0]
-    red_balls.sort(key=lambda e: abs(e[0] - px) + abs(e[1] - py))
-    
-    for i in range(2):
-        if i < len(red_balls):
-            x.append(red_balls[i][0] / 6.0)
-            x.append(red_balls[i][1] / 6.0)
-        else:
-            x.append(-1.0) 
-            x.append(-1.0)
-            
-    coilies = [e for e in game.enemies if e[3] in [2, 3]]
-    if coilies:
-        coilies.sort(key=lambda e: abs(e[0] - px) + abs(e[1] - py))
-        c = coilies[0]
-        x.append(c[0] / 6.0)
-        x.append(c[1] / 6.0)
-        x.append(c[3] / 3.0) 
+    py = game.player[1]
+    b1 = None # b1 est plus proche de py que b2
+    b2 = None
+    for enemie in game.enemies:
+        # en fait il faut juste mettre les balles les plus proches juste au dessus de Q*bert
+        if (enemie[1] < py) and ((b1 is None) or (enemie[1] > b1[1])) and (enemie[3]==0):
+            b2 = b1
+            b1 = enemie
+        elif (enemie[1] < py) and ((b2 is None) or (enemie[1]<b1[1] and enemie[1]>b2[1])) and (enemie[3]==0):
+            b2 = enemie
+    if b1!=None:
+        x.append(b1[0])
+        x.append(b1[1])
     else:
-        x.extend([-1.0, -1.0, -1.0])
+        x.append(-1)
+        x.append(-1)
+    if b2!=None:
+        x.append(b2[0])
+        x.append(b2[1])
+    else:
+        x.append(-1)
+        x.append(-1)
+    coily=None
+    for enemie in game.enemies:
+        # en fait il faut juste mettre les balles les plus proches juste au dessus de Q*bert
+        if (enemie[3]==2) or (enemie[3]==3):
+            coily=enemie
+    if coily!=None:
+        x.append(coily[0])
+        x.append(coily[1])
+        x.append(coily[3])
+    else:
+        x.append(-1)
+        x.append(-1)
+        x.append(-1)
     input_tnsr=torch.tensor(x,dtype=torch.float32, device=device)
     with torch.no_grad():
         z = model(input_tnsr)
@@ -148,7 +149,7 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
     os.environ['SDL_AUDIODRIVER'] = 'dummy'
     pygame.init()
     # Create the PyTorch model.
-    n_inputs = 70
+    n_inputs = 42
     n_hidden = 100
     n_outputs = 5
     args = [n_inputs, n_hidden, n_outputs]
