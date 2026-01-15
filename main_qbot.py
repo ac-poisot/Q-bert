@@ -11,6 +11,9 @@ import torch_util as torchu
 import util as utl
 import random
 import numpy as np
+import pygame
+import os
+
 import torch.multiprocessing as mp
 try:
      mp.set_start_method('spawn', force=True)
@@ -19,12 +22,12 @@ except RuntimeError:
 
 
 SEED = random.randint(1,9999999)
-N_SOLUTIONS = 200 # Population size
-N_GENERATIONS = 10  # Number of generations
+N_SOLUTIONS = 20 # Population size
+N_GENERATIONS = 100  # Number of generations
 N_SIM = 1  # Number of simulations
 N_PARENTS_MATING = 5  # Number of solutions to be selected as parents
 PRINT_EVERY = 1
-NB_THREADS = 10
+NB_THREADS = 8
 
 SCOPE = 5
 
@@ -32,8 +35,8 @@ MAX_DURATION = 60  # In seconds
 TICK_DURATION = 50  # In milliseconds
 MAX_TICK = int(1000 * MAX_DURATION / TICK_DURATION)
 
-device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-#device = torch.device("cpu")
+#device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+device = torch.device("cpu")
 #print("Using device:", device)
 
 def create_model(n_inputs, n_hidden, n_outputs):
@@ -49,45 +52,44 @@ def create_model(n_inputs, n_hidden, n_outputs):
 
 def neural_choice(model, game):
     model.eval()
-    x=[game.player[0], game.player[1], game.player[2], game.discs[0][0], game.discs[0][1],game.discs[1][0],game.discs[1][1]]
+    is_ready = 1.0 if game.player[2] == 0 else 0.0
+    #x=[game.player[0], game.player[1], is_ready, game.discs[0][0], game.discs[0][1],game.discs[1][0],game.discs[1][1]]
+    px, py = game.player[0], game.player[1]
+    x = [px / 6.0, py / 6.0, is_ready]
+    
+    # Normalize Disc positions
+    for disc in game.discs:
+        x.append(disc[0] / 6.0)
+        x.append(disc[1] / 6.0)
+
+    for row in game.board:
+        for tile in row:
+            x.append(float(tile))
+
     for i in range(7):
         for j in range(len(game.board[i])):
             x.append(game.board[i][j])
-    py = game.player[1]
-    b1 = None # b1 est plus proche de py que b2
-    b2 = None
-    for enemie in game.enemies:
-        # en fait il faut juste mettre les balles les plus proches juste au dessus de Q*bert
-        if (enemie[1] < py) and ((b1 is None) or (enemie[1] > b1[1])) and (enemie[3]==0):
-            b2 = b1
-            b1 = enemie
-        elif (enemie[1] < py) and ((b2 is None) or (enemie[1]<b1[1] and enemie[1]>b2[1])) and (enemie[3]==0):
-            b2 = enemie
-    if b1!=None:
-        x.append(b1[0])
-        x.append(b1[1])
+
+    red_balls = [e for e in game.enemies if e[3] == 0]
+    red_balls.sort(key=lambda e: abs(e[0] - px) + abs(e[1] - py))
+    
+    for i in range(2):
+        if i < len(red_balls):
+            x.append(red_balls[i][0] / 6.0)
+            x.append(red_balls[i][1] / 6.0)
+        else:
+            x.append(-1.0) 
+            x.append(-1.0)
+            
+    coilies = [e for e in game.enemies if e[3] in [2, 3]]
+    if coilies:
+        coilies.sort(key=lambda e: abs(e[0] - px) + abs(e[1] - py))
+        c = coilies[0]
+        x.append(c[0] / 6.0)
+        x.append(c[1] / 6.0)
+        x.append(c[3] / 3.0) 
     else:
-        x.append(-1)
-        x.append(-1)
-    if b2!=None:
-        x.append(b2[0])
-        x.append(b2[1])
-    else:
-        x.append(-1)
-        x.append(-1)
-    coily=None
-    for enemie in game.enemies:
-        # en fait il faut juste mettre les balles les plus proches juste au dessus de Q*bert
-        if (enemie[3]==2) or (enemie[3]==3):
-            coily=enemie
-    if coily!=None:
-        x.append(coily[0])
-        x.append(coily[1])
-        x.append(coily[3])
-    else:
-        x.append(-1)
-        x.append(-1)
-        x.append(-1)
+        x.extend([-1.0, -1.0, -1.0])
     input_tnsr=torch.tensor(x,dtype=torch.float32, device=device)
     with torch.no_grad():
         z = model(input_tnsr)
@@ -110,7 +112,7 @@ def fitness_func_b(solution, model, n_sim):
     for _ in range(n_sim):
         score= q.play(draw=False, training=True, player=lambda state: neural_choice(model,state))
         total_score += score
-
+    #realscore= q.play(draw=True, player=lambda state: neural_choice(model,state))
     solution_fitness = total_score / n_sim
     return solution_fitness
 
@@ -142,9 +144,11 @@ def callback_generation_wrapper(ga_instance):
 
 def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_parents_mating=N_PARENTS_MATING, seed=SEED, save=True, existing_model_path=None):
     torchu.set_seed(seed)
-
+    os.environ['SDL_VIDEODRIVER'] = 'dummy'
+    os.environ['SDL_AUDIODRIVER'] = 'dummy'
+    pygame.init()
     # Create the PyTorch model.
-    n_inputs = 42
+    n_inputs = 70
     n_hidden = 100
     n_outputs = 5
     args = [n_inputs, n_hidden, n_outputs]
@@ -173,6 +177,7 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
                            fitness_func=fitness_func_wrapper,
                            on_generation=callback_generation_wrapper,
                            random_seed=seed,
+                           mutation_probability=0.01,
                            parallel_processing=["process", NB_THREADS], 
                            stop_criteria="reach_%d" % q.MAX_SCORE)
     ga_instance.model = model
@@ -203,13 +208,14 @@ def train(n_solutions=N_SOLUTIONS, n_generations=N_GENERATIONS, n_sim=N_SIM, n_p
 
 def test(model=None, model_file_path=None, seed=SEED,Final_test=False):
     torchu.set_seed(seed)
-
+    pygame.init()
+    
     if model is None:
-        model = torchu.load_model(model_file_path, create_model)
+        model = torchu.load_model(model_file_path, create_model, device=device)
 
     model.eval()
     if Final_test:
-        score= q.play(draw=True, player=lambda state: neural_choice(model,state))
+        score= q.play(draw=True, training=True, player=lambda state: neural_choice(model,state))
     else:
         score= q.play(draw=False, player=lambda state: neural_choice(model,state))
     print(score)
