@@ -78,8 +78,11 @@ class Game:
         #time.sleep(0.00001)
 
     def paintplayerpos(self):
+        initial_val=self.board[self.player[0]][self.player[1]]
         self.board[self.player[0]][self.player[1]] = min(1, self.board[self.player[0]][self.player[1]]+1)
-        self.score+=25
+        if initial_val!=self.board[self.player[0]][self.player[1]]:
+            self.score+=25
+        
 
     def checkvictory(self):
         for i in range(len(self.board)):
@@ -141,7 +144,14 @@ class Game:
         for i in range(len(self.enemies)):
             current_ennemy=self.enemies[i]
             if current_ennemy[2]==0:
-                if test_on_board(current_ennemy):
+                if not test_on_board(current_ennemy):
+                    self.enemies[i]=self.enemies[-1]
+                    if(self.coilyid == (len(self.enemies)-1)):
+                        self.coilyid = i
+                    elif(self.coilyid == i):
+                        self.coilyid = -1
+                    self.enemies.pop()
+                else:
                     if current_ennemy[3]==0:
                         current_ennemy=fall(current_ennemy)
                     elif current_ennemy[3]==1:
@@ -150,7 +160,7 @@ class Game:
                         current_ennemy=self.coily_move()
                     self.enemies[i]=current_ennemy
             else:
-                self.enemies[i][2]=max(0,self.enemies[i][2]-self.delta())
+                self.enemies[i][2]+=-1
 
     def summon_ennemy(self):
         test_coily=False
