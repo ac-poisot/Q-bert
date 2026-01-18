@@ -22,8 +22,8 @@ except RuntimeError:
 
 
 SEED = 142
-N_SOLUTIONS = 100 # Population size
-N_GENERATIONS = 100  # Number of generations
+N_SOLUTIONS = 200 # Population size
+N_GENERATIONS = 200  # Number of generations
 N_SIM = 1  # Number of simulations
 N_PARENTS_MATING = 5  # Number of solutions to be selected as parents
 PRINT_EVERY = 1
@@ -41,6 +41,8 @@ device = torch.device("cpu")
 
 def create_model(n_inputs, n_hidden, n_outputs):
     model = torch.nn.Sequential(torch.nn.Linear(n_inputs, n_hidden),
+                            torch.nn.ReLU(),
+                            torch.nn.Linear(n_hidden, n_hidden),
                             torch.nn.ReLU(),
                             torch.nn.Linear(n_hidden, n_hidden),
                             torch.nn.ReLU(),
