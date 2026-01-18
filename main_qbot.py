@@ -46,8 +46,6 @@ def create_model(n_inputs, n_hidden, n_outputs):
                             torch.nn.ReLU(),
                             torch.nn.Linear(n_hidden, n_hidden),
                             torch.nn.ReLU(),
-                            torch.nn.Linear(n_hidden, n_hidden),
-                            torch.nn.ReLU(),
                             torch.nn.Linear(n_hidden, n_outputs))
     return model
 
