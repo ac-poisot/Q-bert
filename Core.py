@@ -2,8 +2,8 @@ import pygame as pg
 from random import randint
 import time
 
-GLOBALDELAY = 20
-COILYDELAYSUP=2
+GLOBALDELAY = 100
+COILYDELAYSUP=10
 
 def simple_argmax(array):
     res = array[0]
